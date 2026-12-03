@@ -2375,8 +2375,10 @@
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-font-license {margin:0 0 8px;padding:5px 0;border:0;background:transparent;color:var(--pa-ui-sub,#786773);font:10px/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-font-license-text {white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.7 system-ui,sans-serif;color:var(--pa-ui-text,#443b45)}
 
-/* Mobile jumps keep the preview and templates reachable from long persona forms. */
-#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps {display:none}
+/* Keep editing sections reachable while scrolling long persona forms. */
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps {display:flex;position:sticky;top:-1px;z-index:30;gap:5px;padding:5px 0 7px;margin:0 0 12px;background:var(--pa-ui-field,#fffcfa);border-bottom:1px solid var(--pa-ui-line,#d6c3cd)}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button {flex:1;min-height:44px;min-width:0;padding:8px 5px;border:1px solid var(--pa-ui-line,#d6c3cd);border-radius:7px;background:var(--pa-ui-raised,#fffaf7);color:var(--pa-ui-text,#443b45);font:600 12px/1.4 system-ui,sans-serif;cursor:pointer}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button:active {background:var(--pa-ui-soft,#eddee6)}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type {margin:6px 0 18px;padding:10px;border-color:var(--pa-ui-line,#d6c3cd);background:var(--pa-ui-field,#fffcfa);grid-template-columns:minmax(0,1fr) minmax(0,1fr);color:var(--pa-ui-text,#443b45)}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type legend {color:var(--pa-ui-sub,#786773);font-size:10px}
 @media(max-width:600px){
@@ -2385,9 +2387,6 @@
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type .pa-text-color {grid-template-columns:34px minmax(0,1fr) 28px;gap:3px}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type .pa-text-color input[type="color"] {width:34px;height:44px}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type .pa-text-color button {height:44px}
-  #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps {display:flex;position:sticky;top:-1px;z-index:30;gap:5px;padding:5px 0 7px;margin:0 0 12px;background:var(--pa-ui-field,#fffcfa);border-bottom:1px solid var(--pa-ui-line,#d6c3cd)}
-  #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button {flex:1;min-height:44px;min-width:0;padding:8px 5px;border:1px solid var(--pa-ui-line,#d6c3cd);border-radius:7px;background:var(--pa-ui-raised,#fffaf7);color:var(--pa-ui-text,#443b45);font:600 12px/1.4 system-ui,sans-serif;cursor:pointer}
-  #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button:active {background:var(--pa-ui-soft,#eddee6)}
 }
 
 /* The canvas and tools occupy separate tracks, so edits never scroll the card away. */
@@ -3393,4 +3392,363 @@
   padding:0 5px;
   color:var(--pa-ui-sub,#786773);
   font:600 12px/1.4 system-ui,sans-serif;
+}
+
+/* Keep search and view selection alongside each other, including on phones. */
+#ql-persona-organizer .pa-gallery-tools {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+#ql-persona-organizer .pa-gallery-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+#ql-persona-organizer .pa-gallery-search #mm-search {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding-inline-end: 44px !important;
+}
+
+#ql-persona-organizer .pa-gallery-search #mm-search:placeholder-shown {
+  padding-inline-end: 10px !important;
+}
+
+#ql-persona-organizer .pa-gallery-search #mm-search::-webkit-search-cancel-button {
+  display: none;
+}
+
+#ql-persona-organizer .pa-gallery-search [data-act="clear-search"] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pa-ui-sub, var(--mm-sub));
+  font: 500 21px/1 system-ui, sans-serif;
+}
+
+#ql-persona-organizer .pa-gallery-search [data-act="clear-search"][hidden] {
+  display: none !important;
+}
+
+#ql-persona-organizer .pa-view-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(44px, auto));
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--pa-ui-line, var(--mm-line));
+  border-radius: 8px;
+  background: var(--pa-ui-field, var(--mm-card));
+}
+
+#ql-persona-organizer .pa-view-switch [data-gallery-view] {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--pa-ui-sub, var(--mm-sub));
+  white-space: nowrap;
+  font: 650 12px/1.2 system-ui, sans-serif;
+}
+
+#ql-persona-organizer .pa-view-switch [data-gallery-view][aria-pressed="true"] {
+  background: var(--pa-ui-accent, var(--mm-brand));
+  color: var(--pa-ui-on, #fff);
+}
+
+/* The older gallery themes set their own grid and card dimensions. */
+#ql-persona-organizer #mm-grid.mm-list {
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+  border-top: 0;
+  background: none !important;
+}
+
+#ql-persona-organizer #mm-grid.mm-list .pa-listitem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 0 6px 0 0;
+  border: 1px solid var(--pa-ui-line, var(--mm-line)) !important;
+  border-radius: 8px !important;
+  background: var(--pa-ui-panel, var(--mm-card)) !important;
+  color: var(--pa-ui-text, var(--mm-ink));
+  transform: none;
+}
+
+#ql-persona-organizer #mm-grid.mm-list .pa-listitem.mm-picked {
+  border-color: var(--pa-ui-accent, var(--mm-brand)) !important;
+  background: var(--pa-ui-soft, var(--mm-soft)) !important;
+  outline: none;
+}
+
+#ql-persona-organizer #mm-grid .pa-list-main {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  min-height: 56px;
+  margin: 0;
+  padding: 6px 4px 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+}
+
+#ql-persona-organizer .pa-list-avatar {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 43px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--pa-ui-soft, var(--mm-soft));
+}
+
+#ql-persona-organizer .pa-list-avatar img:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 27%;
+}
+
+#ql-persona-organizer .pa-list-copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+#ql-persona-organizer .pa-list-heading {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+#ql-persona-organizer :is(.pa-list-name, .pa-list-title, .pa-list-meta) {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#ql-persona-organizer .pa-list-name {
+  font: 700 14px/1.35 system-ui, sans-serif;
+}
+
+#ql-persona-organizer :is(.pa-list-title, .pa-list-meta) {
+  color: var(--pa-ui-sub, var(--mm-sub));
+  font: 400 11px/1.4 system-ui, sans-serif;
+}
+
+#ql-persona-organizer .pa-list-current {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--pa-ui-soft, var(--mm-soft));
+  color: var(--pa-ui-text, var(--mm-ink));
+  white-space: nowrap;
+  font: 650 10px/1.45 system-ui, sans-serif;
+}
+
+#ql-persona-organizer .pa-list-action {
+  flex: none;
+  color: var(--pa-ui-accent, var(--mm-brand));
+  white-space: nowrap;
+  font: 650 12px/1.3 system-ui, sans-serif;
+}
+
+#ql-persona-organizer #mm-grid .pa-list-menu {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--pa-ui-line, var(--mm-line));
+  border-radius: 6px;
+  background: var(--pa-ui-field, var(--mm-card));
+  color: var(--pa-ui-text, var(--mm-ink));
+  font: 700 19px/1 system-ui, sans-serif;
+}
+
+#ql-persona-organizer .pa-list-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  border: 1px solid var(--pa-ui-accent, var(--mm-brand));
+  border-radius: 4px;
+  background: var(--pa-ui-field, var(--mm-card));
+}
+
+#ql-persona-organizer .pa-list-main[aria-pressed="true"] .pa-list-check {
+  background: var(--pa-ui-accent, var(--mm-brand));
+  color: var(--pa-ui-on, #fff);
+}
+
+#ql-persona-organizer .pa-list-main[aria-pressed="true"] .pa-list-check::after {
+  width: 8px;
+  height: 5px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  content: '';
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+#ql-persona-organizer #mm-grid :is(.pa-list-main, .pa-list-menu):focus-visible,
+#ql-persona-organizer .pa-gallery-search [data-act="clear-search"]:focus-visible {
+  outline: 2px solid var(--pa-ui-accent, var(--mm-brand)) !important;
+  outline-offset: -3px !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #ql-persona-organizer #mm-grid :is(.pa-list-main, .pa-list-menu):hover,
+  #ql-persona-organizer .pa-gallery-search [data-act="clear-search"]:hover,
+  #ql-persona-organizer .pa-view-switch [data-gallery-view]:hover:not([aria-pressed="true"]) {
+    background: var(--pa-ui-soft, var(--mm-soft));
+  }
+}
+
+@media (max-width: 600px) {
+  #ql-persona-organizer .pa-gallery-search #mm-search {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  #ql-persona-organizer .pa-gallery-tools {
+    gap: 5px;
+  }
+  #ql-persona-organizer .pa-view-switch [data-gallery-view] {
+    padding-inline: 5px;
+  }
+  #ql-persona-organizer #mm-grid .pa-list-main {
+    gap: 6px;
+  }
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog[data-mode="current-chooser"] .pa-switch-note {
+  margin: 0 0 8px;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-switch-filter {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 3px 0 8px;
+  background: var(--pa-ui-bg, #fffaf8);
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog #pa-switch-search {
+  width: 100%;
+  min-height: 42px;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-switch-count,
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-switch-group-title {
+  margin: 6px 2px 1px;
+  color: var(--pa-ui-sub, #765e6b);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-switch-count:empty {
+  margin: 0;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-current-options {
+  gap: 8px;
+  margin-top: 0;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-switch-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-persona-option {
+  min-height: 56px;
+  padding: 6px 9px;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-persona-option img {
+  flex: none;
+  width: 36px;
+  height: 42px;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-persona-option .pa-switch-identity {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-switch-identity small {
+  color: var(--pa-ui-sub, #765e6b);
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-switch-meta {
+  overflow-wrap: anywhere;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-switch-identity .pa-switch-id {
+  overflow-wrap: anywhere;
+  font: 11px/1.3 ui-monospace, monospace;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-persona-option .pa-switch-current {
+  flex: none;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--pa-ui-soft, #efdde6);
+  color: var(--pa-ui-text, #553644);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+#ql-persona-organizer[data-ui]:not([data-ui="cream"]) #ql-personamart-v5-dialog .pa-persona-option-current {
+  border-color: var(--pa-ui-accent) !important;
+  background: var(--pa-ui-soft) !important;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-switch-empty {
+  margin: 8px 2px;
+}
+
+@media (max-width: 600px) {
+  #ql-persona-organizer #ql-personamart-v5-dialog #pa-switch-search {
+    min-height: 44px;
+    font-size: 16px !important;
+  }
 }

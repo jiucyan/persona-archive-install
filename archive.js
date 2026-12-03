@@ -114,10 +114,13 @@ export default async function mount(nativeApi) {
   state.fonts=Array.isArray(state.fonts)?state.fonts.filter(f=>f && /^font_[a-z0-9_]+$/.test(f.id) && typeof f.name==='string').map(f=>({id:f.id,name:f.name.slice(0,80)})):[];
   state.hiddenFontIds=normalizeHiddenFontIds(state.hiddenFontIds);
   delete state.showSystemFonts;
-  state.view = 'grid';
+  state.view = state.view === 'list' ? 'list' : 'grid';
   state.shell = !!state.shell;
   state.foil = !!state.foil;
   state.quietNativePersonaNotices = state.quietNativePersonaNotices !== false;
+  state.recentPersonaIds = Array.isArray(state.recentPersonaIds)
+    ? [...new Set(state.recentPersonaIds.filter(id=>typeof id==='string' && id))].slice(0,5)
+    : [];
   state.foilStrength = ['soft','vivid'].includes(state.foilStrength) ? state.foilStrength : 'vivid';
   state.cards = state.cards && typeof state.cards === 'object' && !Array.isArray(state.cards) ? state.cards : {};
   let flipped = new Set(), tagFilter = '';
@@ -828,17 +831,26 @@ export default async function mount(nativeApi) {
       <div class="mm-row"><button type="button" class="mm-btn mm-primary" data-act="new-persona">＋ 新建人设</button><button type="button" class="mm-btn" data-act="manage">整理</button><button type="button" class="mm-btn" data-act="archive-tools">更多 ···</button><span class="mm-spacer"></span><select id="mm-theme" class="mm-theme" aria-label="主题" hidden><option value="store">应援美工 · 斜切照片</option><option value="catalog">专辑限定 · 满版肖像</option><option value="hybrid">特典收藏 · 黑金印刷</option><option value="editorial">构成排版 · 印刷构成</option><option value="gamebox">NS 游戏卡盒 · 收藏封套</option><option value="lune">06 月相书信 · 冷灰紫纸感</option><option value="afterdark">07 AFTER DARK</option></select></div>
       
       <div class="mm-section-title pm-shelf-section"><b>我的分类</b><button type="button" class="mm-minibtn" data-act="create">＋ 新建分类</button></div><nav class="mm-folders" id="mm-folders" aria-label="我的分类"></nav>
-      <div class="mm-section-title"><b>小卡一览</b><button type="button" class="mm-minibtn" data-act="refresh">↻ 刷新列表</button></div>
-      <input id="mm-search" class="mm-search" type="search" aria-label="搜索姓名、描述或标签" placeholder="搜索姓名、描述或标签…" autocomplete="off">
+      <div class="mm-section-title"><b>收藏一览</b><button type="button" class="mm-minibtn" data-act="refresh">↻ 刷新列表</button></div>
+      <div class="pa-gallery-tools">
+        <div class="pa-gallery-search">
+          <input id="mm-search" class="mm-search" type="search" aria-label="搜索姓名、描述或标签" placeholder="搜索人设…" autocomplete="off">
+          <button id="pa-search-clear" type="button" data-act="clear-search" aria-label="清除搜索" hidden>×</button>
+        </div>
+        <div class="pa-view-switch" role="group" aria-label="收藏显示方式">
+          <button type="button" data-gallery-view="grid" aria-controls="mm-grid" aria-pressed="${state.view==='grid'}">卡片</button>
+          <button type="button" data-gallery-view="list" aria-controls="mm-grid" aria-pressed="${state.view==='list'}">列表</button>
+        </div>
+      </div>
       <div class="mm-shelfhead"><span class="pa-shelf-name"><strong id="mm-current-title">全部人设</strong><small id="mm-count"></small></span><span id="mm-folder-actions" hidden><button type="button" class="mm-minibtn" data-act="add" id="mm-add">挑选加入</button><button type="button" class="mm-minibtn" data-act="settings" id="mm-settings">管理分类</button></span></div>
       <div class="mm-actions" id="mm-actions" hidden>
         <div class="pa-selection-line"><b id="mm-selected" aria-live="polite">已选 0 个</b><button type="button" class="mm-btn pa-inline-cancel" data-act="cancel-organize" aria-label="取消整理并返回普通小卡浏览">取消整理</button><button type="button" class="mm-btn pa-inline-finish" data-act="finish-organize" aria-label="完成整理并返回小卡浏览">完成整理</button></div>
         <div class="pa-selection-tools"><button type="button" class="mm-btn" data-act="all">全选当前</button><button type="button" class="mm-btn" data-act="clear">清空选择</button></div>
       </div>
-      <div class="pa-batch-hint" id="pa-batch-hint" hidden>整理模式 · 点击卡片多选，底部可取消／完成；已执行的移动或删除不会撤销。</div>
+      <div class="pa-batch-hint" id="pa-batch-hint" hidden>整理模式 · 点击人设多选。移动和删除会立即生效。</div>
       <div id="pm-tag-current" class="pm-tag-current" hidden></div>
       <div class="mm-grid" id="mm-grid" role="list"></div>
-      <div class="mm-foot">轻触小卡翻面查看标签；卡角「⋯」打开编辑与移动。</div>
+      <div class="mm-foot" id="pa-card-hint">轻触小卡翻面查看标签，卡角「⋯」打开更多操作。</div>
     </div></div>`;
   // Mount outside the drawer so transformed mobile themes keep viewport positioning.
   const organizeDock=D.createElement('div');
@@ -975,6 +987,7 @@ export default async function mount(nativeApi) {
       const active=selected.has(card.dataset.persona);
       card.classList.toggle('mm-picked',active);
       const check=card.querySelector('[data-check]');if(check && check.checked!==active)check.checked=active;
+      card.querySelector('.pa-list-main[aria-pressed]')?.setAttribute('aria-pressed',String(active));
     });
   }
   // Compare the generated source, not live innerHTML: signature fitting changes
@@ -1031,7 +1044,7 @@ export default async function mount(nativeApi) {
     const wanted=new Set(cards.map(entry=>entry.id)),existing=new Map(),created=[];
     for(const card of [...grid.children]){
       const id=card.dataset.persona;
-      if(wanted.has(id) && card.matches('.pm-carditem[data-persona]') && !existing.has(id))existing.set(id,card);
+      if(wanted.has(id) && card.matches('.mm-item[data-persona]') && !existing.has(id))existing.set(id,card);
       else card.remove();
     }
     for(const [index,entry] of cards.entries()){
@@ -1069,7 +1082,7 @@ export default async function mount(nativeApi) {
       <span class="pa-current-info"><span class="pa-current-kicker"><i></i> CURRENT PERSONA / 当前使用</span>
         <b class="pa-current-name">${$escape(nameOf(active))}</b>
         <small>${$escape(labelFor(belong(active)))}${String(chatLockId()||'')===active?' · 已绑定当前聊天':''}${String(defaultPersonaId()||'')===active?' · 默认人设':''}</small></span>
-      </div><div class="pa-current-buttons"><button type="button" data-current-action="detail">查看资料</button><button type="button" class="pa-current-switch" data-current-action="switch">切换人设 <span aria-hidden="true">⌄</span></button></div>`
+      </div><div class="pa-current-buttons"><button type="button" data-current-action="detail">编辑资料</button><button type="button" class="pa-current-switch" data-current-action="switch">切换人设 <span aria-hidden="true">⌄</span></button></div>`
       : `<div class="pa-current-identity"><span class="pa-current-photo pa-current-placeholder">◇</span><span class="pa-current-info"><span class="pa-current-kicker">CURRENT PERSONA / 当前使用</span><b class="pa-current-name">暂未检测到人设</b><small>可选择一个人设；不会修改聊天绑定</small></span></div><div class="pa-current-buttons"><button type="button" class="pa-current-switch" data-current-action="switch">选择人设 ⌄</button></div>`);
     const sections = [
       {id:'*',name:'全部人设',count:ids.length,color:'ARCHIVE',tone:'ink'},
@@ -1097,13 +1110,37 @@ export default async function mount(nativeApi) {
     el('#pa-batch-hint').hidden=!manage;
     root.classList.toggle('pa-is-organizing',manage);
     syncOrganizeDock();
-    el('#mm-grid').classList.toggle('mm-list', state.view === 'list');
+    const listView=state.view==='list';
+    el('#mm-grid').classList.toggle('mm-list',listView);
+    el('#pa-card-hint').hidden=listView||manage;
+    root.querySelectorAll('[data-gallery-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.galleryView===state.view)));
+    el('#pa-search-clear').hidden=!el('#mm-search').value;
     const emptyMessage=!nativeListReady?'等待读取酒馆人设，可点「刷新列表」重试。':search?'没有找到匹配的人设。':tagFilter?'这个标签还没有对应的人设。':shelfExists(activeFolder)?'这里还没有小卡，点击「挑选加入」即可收纳人设。':'没有符合条件的人设。';
     const emptyHtml=`<div class="mm-empty">${emptyMessage}${search?' <button type="button" class="mm-minibtn" data-act="clear-search">清除搜索</button>':''}</div>`;
-    const created=reconcileGalleryCards(el('#mm-grid'),rows.map((id,index)=>({id,html:cardMarkup(id,index,rows.length)})),emptyHtml);
+    const markup=listView?personaListRowMarkup:cardMarkup;
+    const created=reconcileGalleryCards(el('#mm-grid'),rows.map((id,index)=>({id,html:markup(id,index,rows.length)})),emptyHtml);
+    if(listView)return;
     for(const card of created)fitSignatureLettering(card);
     for(const card of created)if(card.dataset.design==='lune')fitLuneNotes(card);
     for(const card of created)if(card.dataset.design==='afterdark')queueAfterDarkCard(card);
+  }
+  function personaListRowMarkup(id){
+    const persona=getData(id),name=String(persona?.name||nameOf(id));
+    const cfg=cardsOf(id),title=String(persona?.title||cfg.subtitle||'').trim();
+    const meta=[labelFor(belong(id)),...cfg.tags.slice(0,2).map(tag=>'#'+tag)].join(' · ');
+    const key=$escape(id),selectedRow=selected.has(id),current=id===String(currentPersonaId()||'');
+    return `<article class="pa-listitem mm-item${selectedRow?' mm-picked':''}" data-persona="${key}" role="listitem">
+      <button type="button" class="pa-list-main" data-detail="${key}" ${manage?`aria-pressed="${selectedRow}"`:`aria-label="编辑人设 ${$escape(name)}"`}>
+        <span class="pa-list-avatar"><img src="${$escape(fileAvatar(id))}" alt="" loading="lazy" decoding="async"></span>
+        <span class="pa-list-copy">
+          <span class="pa-list-heading"><b class="pa-list-name">${$escape(name)}</b>${current?'<span class="pa-list-current">使用中</span>':''}</span>
+          ${title?`<span class="pa-list-title">${$escape(title)}</span>`:''}
+          <small class="pa-list-meta">${$escape(meta)}</small>
+        </span>
+        ${manage?'<span class="pa-list-check" aria-hidden="true"></span>':'<span class="pa-list-action" aria-hidden="true">编辑</span>'}
+      </button>
+      ${manage?'':`<button type="button" class="pa-list-menu" data-card-menu="${key}" aria-label="${$escape(name)}的更多操作" title="更多操作">⋯</button>`}
+    </article>`;
   }
   function cardMarkup(id,index=0,total=1,override=null,previewSide=''){
       const currentlyUsing=String(currentPersonaId()||'');
@@ -1815,12 +1852,56 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   }
   function showCurrentChooser(q='') {
     if(!modal.hidden && modalMode==='detail' && detailChanged())return notify('请先保存或取消正在编辑的资料','warning');
-    const term=String(q||'').trim().toLocaleLowerCase();
+    showModal('current-chooser',header('切换人设',`
+      <p class="mm-muted pa-switch-note">是否自动绑定当前聊天取决于酒馆的人设设置。</p>
+      <div class="pa-switch-filter">
+        <input id="pa-switch-search" type="search" class="mm-input" value="${$escape(q)}" aria-label="搜索可切换的人设" aria-controls="pa-switch-options" placeholder="搜索名称、标题、分类或标签" autocomplete="off">
+        <p class="pa-switch-count" role="status"></p>
+      </div>
+      <div class="pa-current-options" id="pa-switch-options"></div>`,
+      '<button type="button" class="mm-btn" data-modal="close">取消</button>'));
+    renderCurrentChooser(q);
+  }
+  function renderCurrentChooser(query){
+    const list=mdl('#pa-switch-options');if(!list)return;
+    const term=String(query||'').trim().toLocaleLowerCase();
+    if(list.dataset.query===term)return;
+    list.dataset.query=term;
     const now=String(currentPersonaId()||'');
-    const matches=state.order.filter(id=>ids.includes(id) && (!term || `${nameOf(id)} ${labelFor(belong(id))} ${cardsOf(id).tags.join(' ')}`.toLocaleLowerCase().includes(term)));
-    const rows=matches.map(id=>`<button type="button" class="pa-persona-option ${id===now?'pa-persona-option-current':''}" data-pick-current="${$escape(id)}" ${busy?'disabled':''}>
-      <img src="${$escape(fileAvatar(id))}" alt=""><span><b>${$escape(nameOf(id))}</b><small>${$escape(labelFor(belong(id)))} ${id===now?'· 正在使用':''}</small></span><em>${id===now?'✓':'›'}</em></button>`).join('') || '<p class="mm-muted">没有符合条件的人设</p>';
-    showModal('current-chooser',header('切换当前人设',`<p class="mm-muted">选用只改变当前人设；是否自动绑定聊天取决于酒馆原生设置。</p><input id="pa-switch-search" type="search" class="mm-input" value="${$escape(q)}" placeholder="搜索名称、分类、标签…" autocomplete="off"><div class="pa-current-options">${rows}</div>`,`<button type="button" class="mm-btn" data-modal="close">取消</button>`));
+    const liveIds=new Set(ids);
+    const duplicateCounts=new Map();
+    const people=state.order.filter(id=>liveIds.has(id)).map(id=>{
+      const persona=getData(id),name=String(persona?.name||nameOf(id));
+      const title=String(persona?.title||'').trim(),folder=labelFor(belong(id));
+      const identity=JSON.stringify([name.trim(),title,folder]).toLocaleLowerCase();
+      duplicateCounts.set(identity,(duplicateCounts.get(identity)||0)+1);
+      return {id,name,title,folder,identity};
+    });
+    const row=({id,name,title,folder,identity})=>`<button type="button" class="pa-persona-option ${id===now?'pa-persona-option-current':''}" data-pick-current="${$escape(id)}" ${id===now?'aria-current="true"':''}>
+      <img src="${$escape(fileAvatar(id))}" alt="" loading="lazy" decoding="async">
+      <span class="pa-switch-identity"><b>${$escape(name)}</b><small class="pa-switch-meta">${$escape([title,folder].filter(Boolean).join(' · '))}</small>${duplicateCounts.get(identity)>1?`<small class="pa-switch-id">${$escape(id)}</small>`:''}</span>
+      ${id===now?'<small class="pa-switch-current">正在使用</small>':'<em aria-hidden="true">›</em>'}
+    </button>`;
+    const status=mdl('.pa-switch-count');
+    if(term){
+      const words=term.split(/\s+/);
+      const matches=people.filter(({id,name,title,folder})=>{
+        const searchable=[name,title,folder,...cardsOf(id).tags,id].join(' ').toLocaleLowerCase();
+        return words.every(word=>searchable.includes(word));
+      });
+      list.innerHTML=matches.map(row).join('')||'<p class="mm-muted pa-switch-empty">没有找到匹配的人设</p>';
+      if(status)status.textContent=`${matches.length} 个匹配结果`;
+    }else{
+      const byId=new Map(people.map(person=>[person.id,person]));
+      const current=byId.get(now);
+      const recent=state.recentPersonaIds.filter(id=>id!==now && byId.has(id)).map(id=>byId.get(id));
+      const seen=new Set([now,...recent.map(person=>person.id)]);
+      const others=people.filter(person=>!seen.has(person.id));
+      const group=(label,items)=>items.length?`<div class="pa-switch-group" role="group" aria-label="${label}"><p class="pa-switch-group-title" aria-hidden="true">${label}</p>${items.map(row).join('')}</div>`:'';
+      list.innerHTML=[current?row(current):'',group('最近使用',recent),current||recent.length?group('其他人设',others):others.map(row).join('')].join('')||'<p class="mm-muted pa-switch-empty">还没有可切换的人设</p>';
+      if(status)status.textContent='';
+    }
+    const body=mdl('.mm-modalbody');if(body)body.scrollTop=0;
   }
   function showArchiveTools(){
     showModal('archive-tools',header('更多操作',`<div class="pm-action-list">
@@ -1830,7 +1911,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   }
   function fillLiveThemePreviews(){
     if(modalMode!=='card-settings')return;
-    const sourceId=el('#mm-grid .pm-carditem')?.dataset.persona || state.order.find(id=>ids.includes(id));
+    const sourceId=el('#mm-grid .mm-item[data-persona]')?.dataset.persona || state.order.find(id=>ids.includes(id));
     const slots=[...modal.querySelectorAll('[data-live-theme]')];
     if(!sourceId){slots.forEach(slot=>{slot.innerHTML='<span class="pm-live-empty">添加人设后即可预览</span>';});return;}
     for(const slot of slots){
@@ -2618,7 +2699,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     const cfg=cardsOf(id);
     const options = [`<option value="">未分类</option>`, ...state.folders.map(x => `<option value="${$escape(x.id)}" ${belong(id)===x.id?'selected':''}>${$escape(x.name)}</option>`)].join('');
     showModal('detail', header('编辑人设', `
-      <nav class="pa-editor-jumps" aria-label="编辑区域"><button type="button" data-editor-jump="info">资料</button><button type="button" data-editor-jump="card">卡面</button><button type="button" data-editor-jump="decor">装饰</button></nav>
+      <nav class="pa-editor-jumps" aria-label="编辑区域"><button type="button" data-editor-jump="info">资料</button><button type="button" data-editor-jump="card">卡面</button><button type="button" data-editor-jump="decor">装饰工作台</button></nav>
       <div class="mm-persona-top"><div class="mm-avatar"><img id="mm-editimg" src="${$escape(fileAvatar(id))}" alt="当前人设头像"></div><div class="mm-coverhint"><strong>${$escape(nameOf(id))}</strong><label>📷 更换头像<input type="file" accept="image/*" id="mm-avatarfile"></label><button type="button" class="pa-duplicate-entry" data-modal="copy-from-detail">▣ 复制此人设</button><span class="mm-muted">支持从手机相册选择新头像<br>点击保存后上传，并核对酒馆原生头像</span></div></div>
       <form id="mm-detailform"><label class="mm-label">人设名称<input class="mm-input" name="name" maxlength="140" required value="${$escape(modalPersona.name)}"></label>${cardTextStyleFields(cfg,'name','卡面姓名样式')}
       <label class="pa-rename-sync" id="pa-rename-sync" hidden><input type="checkbox" name="renameSync"><span><b>改名后更新当前聊天的旧署名</b><small>仅更新当前打开的聊天里与旧名完全一致的用户消息；不修改正文、不批量改其他聊天。建议先备份聊天。</small></span></label>
@@ -3362,11 +3443,17 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       if (typeof nativePersona.setUserAvatar !== 'function') {
         throw Error('当前酒馆版本没有提供按 ID 切换人设的原生接口');
       }
+      const previousId=nativePersona.user_avatar;
       await nativePersona.setUserAvatar(id, { toastPersonaNameChange: !state.quietNativePersonaNotices });
       if (nativePersona.user_avatar !== id) {
         throw Error('人设切换未生效；没有尝试按名称切换，以防同名人设选错');
       }
       if (!allowBusy) {
+        const recent=[...new Set([id,previousId,...state.recentPersonaIds])].filter(value=>ids.includes(value)).slice(0,5);
+        if(recent.length!==state.recentPersonaIds.length || recent.some((value,index)=>value!==state.recentPersonaIds[index])){
+          state.recentPersonaIds=recent;
+          save();
+        }
         render();
         notify('已选用「' + nameOf(id) + '」', 'success');
       }
@@ -3506,6 +3593,10 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     }
     if(b.dataset.currentAction==='switch'){showCurrentChooser();return;}
     if(b.dataset.currentAction==='detail'){const id=String(currentPersonaId()||'');if(ids.includes(id))showDetails(id);else showCurrentChooser();return;}
+    if(b.dataset.galleryView==='grid' || b.dataset.galleryView==='list'){
+      if(b.dataset.galleryView!==state.view){state.view=b.dataset.galleryView;save();render();}
+      return;
+    }
     const flipId=b.dataset.flip??(b.dataset.design==='gamebox'?b.dataset.persona:undefined);
     if(flipId!==undefined){
       const id=flipId;if(manage){selected.has(id)?selected.delete(id):selected.add(id);updateSelectionUI();return;}
@@ -3525,7 +3616,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     if (b.dataset.folderSettings !== undefined) {showSettings(b.dataset.folderSettings);return;}
     if (b.dataset.folder !== undefined) {activeFolder=b.dataset.folder;tagFilter='';render();return;}
     if (b.dataset.mode) {state.theme=b.dataset.mode;normalize();save();render();return;}
-    if (b.dataset.detail) { if (manage) {const id=b.dataset.detail;selected.has(id)?selected.delete(id):selected.add(id);render();} else showDetails(b.dataset.detail);return; }
+    if (b.dataset.detail) { if (manage) {const id=b.dataset.detail;selected.has(id)?selected.delete(id):selected.add(id);updateSelectionUI();} else showDetails(b.dataset.detail);return; }
     if (b.dataset.use) {void usePersona(b.dataset.use);return;}
     if (b.dataset.shelf) {showShelfChooser([b.dataset.shelf]);return;}
     if (b.dataset.up) {swap(b.dataset.up,-1);return;}
@@ -3549,7 +3640,6 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       case 'shell':state.shell=!state.shell;save();render();break;
       case 'foil':state.foil=!state.foil;save();render();break;
       case 'refresh':void refresh(false);break;
-      case 'view':state.view=state.view==='grid'?'list':'grid';save();render();break;
       case 'cancel-organize':
         if(!manage)break;
         manage=false;selected.clear();organizeDock.hidden=true;
@@ -3564,7 +3654,14 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       case 'delete':void deleteBatch();break;
     }
   },true); // capture phase: reliable on mobile when theme widgets cancel bubbling
-  root.addEventListener('input',e=>{if(e.target.id==='mm-search'){search=e.target.value.toLocaleLowerCase().trim();render();}});
+  root.addEventListener('input',updateGallerySearch);
+  root.addEventListener('compositionend',updateGallerySearch);
+  function updateGallerySearch(event){
+    if(event.target.id!=='mm-search' || event.isComposing)return;
+    el('#pa-search-clear').hidden=!event.target.value;
+    const query=event.target.value.trim().toLocaleLowerCase();
+    if(query!==search){search=query;render();}
+  }
   root.addEventListener('change',e=>{
     if(e.target.id==='mm-theme'){state.theme=e.target.value;normalize();save();render();return;}
     if(e.target.matches('[data-check]')){const id=e.target.dataset.check;e.target.checked?selected.add(id):selected.delete(id);updateSelectionUI();}
@@ -3587,7 +3684,8 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       if(b.dataset.editorJump==='card')updateEditorVisualPreview(true);
       const body=mdl('.mm-modalbody'),target=mdl(b.dataset.editorJump==='card'?'.pa-appearance-editor':'.mm-persona-top');
       if(body && target){
-        body.scrollTo({top:Math.max(0,body.scrollTop+target.getBoundingClientRect().top-body.getBoundingClientRect().top-54),behavior:'auto'});
+        const navHeight=b.closest('.pa-editor-jumps')?.offsetHeight||0;
+        body.scrollTo({top:Math.max(0,body.scrollTop+target.getBoundingClientRect().top-body.getBoundingClientRect().top-navHeight-8),behavior:'auto'});
       }
       return;
     }
@@ -3801,13 +3899,14 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       return;
     }
     if(e.target.id==='pa-switch-search' && modalMode==='current-chooser'){
-      const q=e.target.value.trim().toLocaleLowerCase();const now=String(currentPersonaId()||'');
-      const matches=state.order.filter(id=>ids.includes(id) && (!q || `${nameOf(id)} ${labelFor(belong(id))} ${cardsOf(id).tags.join(' ')}`.toLocaleLowerCase().includes(q)));
-      const target=mdl('.pa-current-options');if(target)target.innerHTML=matches.map(id=>`<button type="button" class="pa-persona-option ${id===now?'pa-persona-option-current':''}" data-pick-current="${$escape(id)}"><img src="${$escape(fileAvatar(id))}" alt=""><span><b>${$escape(nameOf(id))}</b><small>${$escape(labelFor(belong(id)))} ${id===now?'· 正在使用':''}</small></span><em>${id===now?'✓':'›'}</em></button>`).join('')||'<p class="mm-muted">没有符合条件的人设</p>';
+      if(!e.isComposing)renderCurrentChooser(e.target.value);
       return;
     }
 
     if(e.target.id==='mm-picker-search'){modalSearch=e.target.value.trim().toLocaleLowerCase();renderPicker();}
+  });
+  modal.addEventListener('compositionend',e=>{
+    if(!busy && modalMode==='current-chooser' && e.target.id==='pa-switch-search')renderCurrentChooser(e.target.value);
   });
   modal.addEventListener('change',e=>{
     if(busy)return;
@@ -4136,5 +4235,5 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   if(disposed)return;
   void restoreLocalFonts();
   if(open===null)toggle();
-  console.log('[人设档案] Persona Archive v1.47.3 扩展已载入');
+  console.log('[人设档案] Persona Archive v1.48.0 扩展已载入');
 }

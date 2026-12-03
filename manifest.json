@@ -3,7 +3,7 @@
   "js": "index.js",
   "css": "archive.css",
   "author": "Persona Archive",
-  "version": "1.47.3",
+  "version": "1.48.0",
   "minimum_client_version": "1.18.0",
   "loading_order": 100,
   "auto_update": false
