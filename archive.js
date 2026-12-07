@@ -497,11 +497,22 @@ export default async function mount(nativeApi) {
   const belong = id => shelfExists(state.members[id]) ? state.members[id] : '';
   const labelFor = id => id === '' ? '未分类' : shelf(id)?.name || '未分类';
   const countIn = id => ids.filter(x => belong(x) === id).length;
-  const visibleIds = () => state.order.filter(id => ids.includes(id) && (activeFolder === '*' || belong(id) === activeFolder) && (!tagFilter || cardsOf(id).tags.includes(tagFilter)) && (!search || `${nameOf(id)} ${descOf(id)} ${cardsOf(id).tags.join(' ')}`.toLocaleLowerCase().includes(search)));
-  const save = () => {
+  function visibleIds(){
+    return state.order.filter(id=>{
+      if(!ids.includes(id) || (activeFolder!=='*' && belong(id)!==activeFolder))return false;
+      if(!tagFilter && !search)return true;
+      const card=cardsOf(id);
+      if(tagFilter && !card.tags.includes(tagFilter))return false;
+      if(!search)return true;
+      const persona=getData(id);
+      const searchable=[persona?.name||nameOf(id),persona?.description??descOf(id),persona?.title,card.subtitle,...card.tags];
+      return searchable.join(' ').toLocaleLowerCase().includes(search);
+    });
+  }
+  const save = ({schedule=true} = {}) => {
     const c = ctx(); if (!c?.extensionSettings) return;
     c.extensionSettings[KEY] = { ...state, folders:state.folders.map(f => ({...f})), members:{...state.members}, order:[...state.order], theme:state.theme, view:state.view, shell:state.shell, foil:state.foil, cards:state.cards };
-    (c.saveSettingsDebounced || W.saveSettingsDebounced)?.();
+    if(schedule)(c.saveSettingsDebounced || W.saveSettingsDebounced)?.();
   };
   function normalize() {
     // An empty initial UI list is not proof that saved personas were deleted.
@@ -834,7 +845,7 @@ export default async function mount(nativeApi) {
       <div class="mm-section-title"><b>收藏一览</b><button type="button" class="mm-minibtn" data-act="refresh">↻ 刷新列表</button></div>
       <div class="pa-gallery-tools">
         <div class="pa-gallery-search">
-          <input id="mm-search" class="mm-search" type="search" aria-label="搜索姓名、描述或标签" placeholder="搜索人设…" autocomplete="off">
+          <input id="mm-search" class="mm-search" type="search" aria-label="搜索姓名、标题、描述或标签" placeholder="搜索人设…" autocomplete="off">
           <button id="pa-search-clear" type="button" data-act="clear-search" aria-label="清除搜索" hidden>×</button>
         </div>
         <div class="pa-view-switch" role="group" aria-label="收藏显示方式">
@@ -1000,7 +1011,10 @@ export default async function mount(nativeApi) {
   function renderedNodeKey(node){
     if(node.nodeType!==1)return '#'+node.nodeType;
     const folder=node.matches('.pm-shelf-card')?node.querySelector('[data-folder]')?.dataset.folder:undefined;
-    return node.namespaceURI+':'+node.localName+':'+(folder!==undefined?'folder='+folder:node.id||node.getAttribute('class')?.split(/\s+/)[0]||'');
+    const option=node.dataset?.pickCurrent;
+    const group=node.matches('.pa-switch-group')?node.getAttribute('aria-label'):null;
+    const key=folder!==undefined?'folder='+folder:option||group||node.id||node.getAttribute('class')?.split(/\s+/)[0]||'';
+    return node.namespaceURI+':'+node.localName+':'+key;
   }
   function patchRenderedChildren(parent,next){
     const available=[...parent.childNodes];let position=0;
@@ -1119,6 +1133,7 @@ export default async function mount(nativeApi) {
     const emptyHtml=`<div class="mm-empty">${emptyMessage}${search?' <button type="button" class="mm-minibtn" data-act="clear-search">清除搜索</button>':''}</div>`;
     const markup=listView?personaListRowMarkup:cardMarkup;
     const created=reconcileGalleryCards(el('#mm-grid'),rows.map((id,index)=>({id,html:markup(id,index,rows.length)})),emptyHtml);
+    if(modalMode==='current-chooser')renderCurrentChooser();
     if(listView)return;
     for(const card of created)fitSignatureLettering(card);
     for(const card of created)if(card.dataset.design==='lune')fitLuneNotes(card);
@@ -1126,7 +1141,7 @@ export default async function mount(nativeApi) {
   }
   function personaListRowMarkup(id){
     const persona=getData(id),name=String(persona?.name||nameOf(id));
-    const cfg=cardsOf(id),title=String(persona?.title||cfg.subtitle||'').trim();
+    const cfg=cardsOf(id),title=String(persona?.title||'').trim()||cfg.subtitle.trim();
     const meta=[labelFor(belong(id)),...cfg.tags.slice(0,2).map(tag=>'#'+tag)].join(' · ');
     const key=$escape(id),selectedRow=selected.has(id),current=id===String(currentPersonaId()||'');
     return `<article class="pa-listitem mm-item${selectedRow?' mm-picked':''}" data-persona="${key}" role="listitem">
@@ -1864,8 +1879,8 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   }
   function renderCurrentChooser(query){
     const list=mdl('#pa-switch-options');if(!list)return;
-    const term=String(query||'').trim().toLocaleLowerCase();
-    if(list.dataset.query===term)return;
+    const term=String(query??list.dataset.query??'').trim().toLocaleLowerCase();
+    const queryChanged=list.dataset.query!==term;
     list.dataset.query=term;
     const now=String(currentPersonaId()||'');
     const liveIds=new Set(ids);
@@ -1882,15 +1897,15 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       <span class="pa-switch-identity"><b>${$escape(name)}</b><small class="pa-switch-meta">${$escape([title,folder].filter(Boolean).join(' · '))}</small>${duplicateCounts.get(identity)>1?`<small class="pa-switch-id">${$escape(id)}</small>`:''}</span>
       ${id===now?'<small class="pa-switch-current">正在使用</small>':'<em aria-hidden="true">›</em>'}
     </button>`;
-    const status=mdl('.pa-switch-count');
+    let html, resultCount='';
     if(term){
       const words=term.split(/\s+/);
       const matches=people.filter(({id,name,title,folder})=>{
         const searchable=[name,title,folder,...cardsOf(id).tags,id].join(' ').toLocaleLowerCase();
         return words.every(word=>searchable.includes(word));
       });
-      list.innerHTML=matches.map(row).join('')||'<p class="mm-muted pa-switch-empty">没有找到匹配的人设</p>';
-      if(status)status.textContent=`${matches.length} 个匹配结果`;
+      html=matches.map(row).join('')||'<p class="mm-muted pa-switch-empty">没有找到匹配的人设</p>';
+      resultCount=`${matches.length} 个匹配结果`;
     }else{
       const byId=new Map(people.map(person=>[person.id,person]));
       const current=byId.get(now);
@@ -1898,10 +1913,20 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       const seen=new Set([now,...recent.map(person=>person.id)]);
       const others=people.filter(person=>!seen.has(person.id));
       const group=(label,items)=>items.length?`<div class="pa-switch-group" role="group" aria-label="${label}"><p class="pa-switch-group-title" aria-hidden="true">${label}</p>${items.map(row).join('')}</div>`:'';
-      list.innerHTML=[current?row(current):'',group('最近使用',recent),current||recent.length?group('其他人设',others):others.map(row).join('')].join('')||'<p class="mm-muted pa-switch-empty">还没有可切换的人设</p>';
-      if(status)status.textContent='';
+      html=[current?row(current):'',group('最近使用',recent),current||recent.length?group('其他人设',others):others.map(row).join('')].join('')||'<p class="mm-muted pa-switch-empty">还没有可切换的人设</p>';
     }
-    const body=mdl('.mm-modalbody');if(body)body.scrollTop=0;
+    const focus=D.activeElement;
+    const focusedId=list.contains(focus)?focus.dataset.pickCurrent:undefined;
+    keepSectionMarkup(list,html);
+    if(focusedId && !list.contains(D.activeElement)){
+      const replacement=[...list.querySelectorAll('[data-pick-current]')].find(option=>option.dataset.pickCurrent===focusedId);
+      (replacement||mdl('#pa-switch-search'))?.focus({preventScroll:true});
+    }
+    const status=mdl('.pa-switch-count');
+    if(status && status.textContent!==resultCount)status.textContent=resultCount;
+    if(queryChanged){
+      const body=mdl('.mm-modalbody');if(body)body.scrollTop=0;
+    }
   }
   function showArchiveTools(){
     showModal('archive-tools',header('更多操作',`<div class="pm-action-list">
@@ -1959,6 +1984,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     }
     if (modalMode !== 'detail' || !modalPersona) return false;
     const form = mdl('#mm-detailform'); if (!form) return false;
+    if(form.__paSaveUnconfirmed)return true;
     if(form.__paStyleDraft){
       return cardStyleDraftChanged(form,modalIds[0]) || form.elements.carddesign.value!==cardsOf(modalIds[0]).design ||
         modalFile!==null || form.elements.name.value!==modalPersona.name || form.elements.title.value!==modalPersona.title || form.elements.description.value!==modalPersona.description ||
@@ -2220,32 +2246,63 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     const data=json.data;
     busy=true;
     try{
-    const fonts=Array.isArray(data.fonts)?data.fonts.filter(f=>f&&/^font_[a-z0-9_]+$/.test(f.id)&&typeof f.name==='string'):[];
-    const pendingFonts=[];
-    for(const record of fonts){
-      if(typeof record.data==='string' && /^data:[^;,]*;base64,[a-z0-9+/=]+$/i.test(record.data)){
-        const binary=W.atob(record.data.split(',')[1]);const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
-        const blob=new W.Blob([bytes],{type:'application/octet-stream'});
-        const probe=new W.FontFace('pa-'+record.id,await blob.arrayBuffer());await probe.load();
-        pendingFonts.push({id:record.id,blob});
+      const folders=data.folders.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string').map(x=>({
+        id:x.id,name:x.name.slice(0,50),subtitle:String(x.subtitle||'').slice(0,40),
+        cover:normalizeFolderCover(x.cover),card:normalizeFolderCard(x.card),color:tones.includes(x.color)?x.color:'rose',
+      }));
+      const members=data.members&&typeof data.members==='object'&&!Array.isArray(data.members)?{...data.members}:{};
+      const order=Array.isArray(data.order)?data.order.filter(x=>typeof x==='string'):[];
+      const cards=data.cards&&typeof data.cards==='object'&&!Array.isArray(data.cards)?{...data.cards}:{};
+      const folderIds=new Set(folders.map(folder=>folder.id));
+      if(Object.values(members).some(id=>!folderIds.has(id)))throw Error('备份中有人设属于缺失的分类，已保留当前收藏资料。请选择完整的收藏备份。');
+
+      const fonts=Array.isArray(data.fonts)?data.fonts.filter(f=>f&&/^font_[a-z0-9_]+$/.test(f.id)&&typeof f.name==='string'):[];
+      const pendingFonts=[];
+      for(const record of fonts){
+        if(typeof record.data==='string' && /^data:[^;,]*;base64,[a-z0-9+/=]+$/i.test(record.data)){
+          const binary=W.atob(record.data.split(',')[1]);const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+          const blob=new W.Blob([bytes],{type:'application/octet-stream'});
+          const probe=new W.FontFace('pa-'+record.id,await blob.arrayBuffer());await probe.load();
+          pendingFonts.push({id:record.id,blob});
+        }
       }
-    }
-    // Validate the entire library before replacing any existing font, then let
-    // one transaction roll back every write if browser storage rejects a file.
-    if(pendingFonts.length)await storeFontBatch(pendingFonts);
-    state.fonts=fonts.map(f=>({id:f.id,name:f.name.slice(0,80)}));
-    state.hiddenFontIds=normalizeHiddenFontIds(data.hiddenFontIds);
-    delete state.showSystemFonts;
-    state.uiTheme=['cream','rose','blue','mint','lilac','peach','night','ink','custom','system'].includes(data.uiTheme)?data.uiTheme:'cream';
-    state.customUi=normalizeCustomUi(data.customUi);
-    state.folders=data.folders.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string').map(x=>({id:x.id.slice(0,100),name:x.name.slice(0,50),subtitle:String(x.subtitle||'').slice(0,40),cover:normalizeFolderCover(x.cover),card:normalizeFolderCard(x.card),color:tones.includes(x.color)?x.color:'rose'})).slice(0,150);
-    state.members=data.members&&typeof data.members==='object'&&!Array.isArray(data.members)?data.members:{};
-    state.order=Array.isArray(data.order)?data.order.filter(x=>typeof x==='string'):[];
-    state.cards=data.cards&&typeof data.cards==='object'&&!Array.isArray(data.cards)?data.cards:{};
-    state.decorationTemplates=normalizeDecorationTemplates(data.decorationTemplates);
-    state.theme=['store','catalog','hybrid','editorial','gamebox','lune','afterdark'].includes(data.theme)?data.theme:'store';
-    state.shell=!!data.shell;state.foil=!!data.foil;state.foilStrength=['soft','vivid'].includes(data.foilStrength)?data.foilStrength:'vivid';activeFolder='*';normalize();save();closeModal(true);render();notify('分类与卡面已恢复','success');
-    await restoreLocalFonts();
+      const restored={
+        folders,members,order,cards,
+        fonts:fonts.map(f=>({id:f.id,name:f.name.slice(0,80)})),
+        hiddenFontIds:normalizeHiddenFontIds(data.hiddenFontIds),
+        uiTheme:['cream','rose','blue','mint','lilac','peach','night','ink','custom','system'].includes(data.uiTheme)?data.uiTheme:'cream',
+        customUi:normalizeCustomUi(data.customUi),
+        decorationTemplates:normalizeDecorationTemplates(data.decorationTemplates),
+        theme:['store','catalog','hybrid','editorial','gamebox','lune','afterdark'].includes(data.theme)?data.theme:'store',
+        shell:!!data.shell,foil:!!data.foil,foilStrength:['soft','vivid'].includes(data.foilStrength)?data.foilStrength:'vivid',
+      };
+
+      const backupIds=new Set([...order,...Object.keys(members),...Object.keys(cards)]);
+      let verifiedIds;
+      if(backupIds.size){
+        try{verifiedIds=await fetchNativePersonaIds();}
+        catch(error){throw Error('无法核对酒馆原生头像，已保留当前收藏资料。请刷新人设列表后重试。',{cause:error});}
+        const available=new Set(verifiedIds);
+        const missing=[...backupIds].filter(id=>!available.has(id));
+        if(missing.length)throw Error(`备份中的 ${missing.length} 个人设缺少对应的原生头像，已保留当前收藏资料。请在酒馆恢复原头像文件，刷新人设列表后再导入。`);
+      }
+      // Commit font files together once the archive and native references are checked.
+      if(pendingFonts.length)await storeFontBatch(pendingFonts);
+      Object.assign(state,restored);
+      delete state.showSystemFonts;
+      if(verifiedIds){
+        // An earlier gallery refresh must not replace the list used for this restore.
+        refreshGeneration++;
+        ids=verifiedIds;
+        nativeListReady=true;
+      }
+      activeFolder='*';
+      normalize();
+      save();
+      closeModal(true);
+      render();
+      notify('分类与卡面已恢复','success');
+      await restoreLocalFonts();
     }finally{busy=false;}
   }
   // Native-first creation: a complete form; never write a pseudo-persona to extension settings.
@@ -3127,7 +3184,8 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   async function saveDetail() {
     if (busy || modalMode !== 'detail') return;
     const id = modalIds[0], form = mdl('#mm-detailform'); if (!form) return;
-    const next = {name:form.elements.name.value.trim(),title:form.elements.title.value,description:form.elements.description.value};
+    const inputName=form.elements.name.value;
+    const next = {name:inputName===modalPersona.name?inputName:inputName.trim(),title:form.elements.title.value,description:form.elements.description.value};
     const folder = form.elements.folder.value;
     const extra={position:Number(form.elements.position.value),depth:Number(form.elements.depth.value),role:Number(form.elements.role.value),lorebook:form.elements.lorebook.value.trim()};
     if(![0,2,3,4,9].includes(extra.position)||!Number.isInteger(extra.depth)||extra.depth<0||extra.depth>999||!Number.isFinite(extra.role))return notify('描述注入参数无效','warning');
@@ -3153,9 +3211,12 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       if(color && !normalizeCardHex(color))return notify('文字颜色格式不正确，请输入 #RRGGBB 或留空','warning');
     }
     if(form.elements.overlay.value.trim() && !nextCards.overlay) return notify('装饰图链接必须是 HTTPS 图片地址','warning');
-    if (!next.name) return notify('人设名称不能为空','warning');
+    if (!next.name.trim()) return notify('人设名称不能为空','warning');
     const uploadingAvatar=modalFile!==null;
-    const changed = Object.keys(next).some(k => next[k] !== modalPersona[k]) || uploadingAvatar;
+    const editedFields=values=>Object.fromEntries(Object.entries(values).filter(([key,value])=>value!==modalPersona[key]));
+    const textPatch=editedFields(next),promptPatch=editedFields(extra);
+    const persistDetail=helper('persistDetail');
+    const personaPatch=persistDetail?{...textPatch,...promptPatch}:textPatch;
     const requestChatRename=!!form.elements.renameSync?.checked && next.name!==modalPersona.name && !hasOtherPersonaName(id,modalPersona.name);
     const renameTarget=form.elements.renameSync?.renameTarget ?? null;
     const oldName=modalPersona.name;
@@ -3166,38 +3227,38 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     const beforePersonaIds=uploadingAvatar?new Set(livePersonaIds()):null;
     busy = true;
     const saveBtn = mdl('[data-modal="save-detail"]'); if (saveBtn) { saveBtn.disabled=true; saveBtn.textContent='保存中…'; }
+    let avatarUploaded=false;
     try {
       const oldAvatarDigest=uploadingAvatar?await avatarFingerprint(nativeAvatarPath(id)):null;
       const inputDigest=uploadingAvatar?await avatarFingerprint(avatarFile):null;
       let avatarResult='';
       let resolvedId=id;
-      if (changed) {
+      if (Object.keys(personaPatch).length || uploadingAvatar) {
         const update=helper('updatePersonaWith'), replace=helper('replacePersona');
+        const updateOptions=persistDetail?{render:'immediate',deferSave:true}:{render:'immediate'};
         if(update){
           const result=await update(id,p=>{
-            p.name=next.name;p.title=next.title;p.description=next.description;
-            p.position=extra.position;p.depth=extra.depth;p.role=extra.role;p.lorebook=extra.lorebook;
+            Object.assign(p,personaPatch);
             if(uploadingAvatar)p.avatar=avatarFile;
             return p;
-          },{render:'immediate'});
+          },updateOptions);
           if(uploadingAvatar && result?.avatar_id && livePersonaIds().includes(result.avatar_id))resolvedId=result.avatar_id;
         } else if(replace){
           const exact=helper('getPersona')?.(id);
           if(!exact)throw Error('无法读取完整人设数据，不能安全更新头像。');
-          await replace(id,{...exact,...next,...extra,...(uploadingAvatar?{avatar:avatarFile}:{})},{render:'immediate'});
+          await replace(id,{...exact,...personaPatch,...(uploadingAvatar?{avatar:avatarFile}:{})},updateOptions);
         } else throw Error('酒馆助手缺少 updatePersonaWith / replacePersona 接口，无法修改原生人设。');
+        avatarUploaded=uploadingAvatar;
       }
       if(uploadingAvatar && !livePersonaIds().includes(resolvedId)){
         // Some implementations assign a new avatar file ID on replacement.
-        const matches=livePersonaIds().filter(x=>!beforePersonaIds.has(x) && fetchNativePersona(x)?.name===next.name);
+        const matches=livePersonaIds().filter(x=>!beforePersonaIds.has(x) && fetchNativePersona(x)?.name===(textPatch.name??next.name));
         if(matches.length===1)resolvedId=matches[0];
       }
-      if(changed){
-        const checked=await confirmNativePersona(resolvedId,next,10);
-        if(!checked)throw Error('原生人设资料尚未通过回读校验，请到酒馆原生面板核对。');
-      }
+      const checked=await confirmNativePersona(resolvedId,personaPatch,10);
+      if(!checked)throw Error('原生人设资料尚未通过回读校验，请到酒馆原生面板核对。');
       if(uploadingAvatar){
-        const verified=await verifyNativeAvatar(resolvedId,oldAvatar,oldAvatarDigest,next.name,inputDigest);
+        const verified=await verifyNativeAvatar(resolvedId,oldAvatar,oldAvatarDigest,checked.name??next.name,inputDigest);
         if(!verified)throw Error('头像上传后无法确认原生图片已经更新；已阻止提示保存成功，请到原生面板确认。');
         if(verified==='unchanged')avatarResult='；头像内容未变化，请确认是否选用了相同图片';
         migratePersonaCardId(id,resolvedId);
@@ -3205,12 +3266,15 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
         // Update the preview immediately without waiting for the next refresh.
         const thumb=mdl('#mm-editimg');if(thumb){thumb.src=fileAvatar(resolvedId);thumb.hidden=false;}
       }
-      // Save the injection metadata to the REAL SillyTavern persona descriptor.
-      // This is deliberately separate from card tags and folder metadata.
-      changeNativeDescriptor(resolvedId,extra);
+      if(!persistDetail && Object.keys(promptPatch).length)changeNativeDescriptor(resolvedId,{...nativeInfo(resolvedId),...promptPatch});
       if (folder !== belong(resolvedId)) { if (folder) state.members[resolvedId]=folder; else delete state.members[resolvedId]; }
       state.cards[resolvedId]=typeof commitCardStyleDraft==='function'?commitCardStyleDraft(form,resolvedId,nextCards):nextCards;
-      save();
+      save({schedule:!persistDetail});
+      if(persistDetail){
+        form.__paSaveUnconfirmed=true;
+        await persistDetail(KEY,{id:resolvedId,persona:personaPatch,card:state.cards[resolvedId],folder,avatarRevision:state.avatarRevisions[resolvedId]});
+        form.__paSaveUnconfirmed=false;
+      }
       let renameResult='';
       if(requestChatRename){
         try{const count=await renameInCurrentChat(oldName,next.name,resolvedId,renameTarget);renameResult=`，所选聊天 ${count} 条旧署名已更新`;}
@@ -3222,7 +3286,10 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       if(disposed)return;
       render();closeModal(true);busy=false;
       notify('人设详情已保存'+renameResult+avatarResult,renameResult.includes('失败')||avatarResult?'warning':'success');
-    } catch (e) { console.error('[人设档案] 保存人设失败', e); notify('保存失败：' + String(e?.message || e),'error'); }
+    } catch (e) {
+      console.error('[人设档案] 保存人设失败', e);
+      notify('保存未完成：'+String(e?.message||e)+(avatarUploaded?'。头像可能已经更新。':''),'error');
+    }
     finally { busy = false; if (!modal.hidden) { const b = mdl('[data-modal="save-detail"]'); if (b) { b.disabled=false; b.textContent='保存修改'; } } }
   }
   function showDuplicate(id){
@@ -3504,7 +3571,11 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     if(native.user_avatar===id){
       if(!Array.isArray(remaining))throw Error('无法核对可切换的人设，请刷新原生人设列表');
       const activeContext=ctx(),chatLock=(activeContext.chatMetadata || activeContext.chat_metadata)?.persona;
-      const next=[chatLock,settings.default_persona,...remaining].find(key=>key && key!==id && !pendingIds.has(key) && remaining.includes(key));
+      const available=new Set(remaining.filter(key=>key && key!==id && !pendingIds.has(key)));
+      const target=currentConnection();
+      const connected=target && Object.keys(settings.persona_descriptions ?? {}).find(key=>
+        available.has(key) && connectionList(key).some(link=>link.type===target.type && link.id===target.id));
+      const next=[chatLock,connected,settings.default_persona].find(key=>available.has(key)) || available.values().next().value;
       if(!next)throw Error('找不到可切换的人设，请刷新原生人设列表');
       await native.setUserAvatar(next,{toastPersonaNameChange:false});
     }
@@ -3941,6 +4012,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     }
     if(e.target.id==='pm-archive-file'){
       const file=e.target.files?.[0];if(!file)return;
+      e.target.value='';
       file.text().then(str=>importArchive(JSON.parse(str))).catch(err=>notify('导入失败：'+err.message,'error'));
       return;
     }
@@ -4189,20 +4261,26 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   observer.observe(list,{childList:true,subtree:true});
   const personaEvents=ctx()?.eventSource;
   const chatChangedEvent=ctx()?.eventTypes?.CHAT_CHANGED;
-  if(chatChangedEvent)personaEvents?.on?.(chatChangedEvent,updateRenameSyncControl);
+  const currentPersonaStatus=()=>JSON.stringify([currentPersonaId(),chatLockId(),defaultPersonaId()]);
+  let lastCurrentStatus=currentPersonaStatus();
+  function syncCurrentPersona(){
+    if(!open||busy||disposed)return;
+    const status=currentPersonaStatus();
+    if(status!==lastCurrentStatus){lastCurrentStatus=status;render();}
+  }
+  function onNativeChatChanged(){
+    updateRenameSyncControl();
+    syncCurrentPersona();
+  }
+  if(chatChangedEvent)personaEvents?.on?.(chatChangedEvent,onNativeChatChanged);
   const personaEventNames=[...new Set(['PERSONA_DELETED','PERSONA_CREATED','PERSONA_UPDATED'].map(key=>ctx()?.eventTypes?.[key]).filter(Boolean))];
   const onNativePersonaChange=()=>{
     if(disposed)return;
     W.clearTimeout(refreshTimer);refreshTimer=W.setTimeout(()=>{void refresh();},150);
   };
   for(const event of personaEventNames)personaEvents?.on?.(event,onNativePersonaChange);
-  let lastCurrentId=String(currentPersonaId()||'');
-  const currentTicker=W.setInterval(()=>{
-    if(!open||busy||disposed)return;
-    const id=String(currentPersonaId()||'');
-    if(id!==lastCurrentId){lastCurrentId=id;render();}
-  },3000);
-  const ticker=W.setInterval(()=>{if(open && !busy && modal.hidden)void refresh();},20000);
+  const currentTicker=W.setInterval(syncCurrentPersona,3000);
+  const ticker=W.setInterval(()=>{if(open && !busy && (modal.hidden || modalMode==='current-chooser'))void refresh();},20000);
   const onLeave=event=>{if(!event.persisted)destroy();};
   window.addEventListener('pagehide',onLeave);
   function destroy(){
@@ -4212,7 +4290,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     afterDarkObserver?.disconnect();
     W.clearTimeout(refreshTimer);W.clearInterval(ticker);W.clearInterval(currentTicker);observer.disconnect();
     for(const event of personaEventNames)personaEvents?.removeListener?.(event,onNativePersonaChange);
-    if(chatChangedEvent)personaEvents?.removeListener?.(chatChangedEvent,updateRenameSyncControl);
+    if(chatChangedEvent)personaEvents?.removeListener?.(chatChangedEvent,onNativeChatChanged);
     if(sheetRaf)(D.defaultView||W).cancelAnimationFrame(sheetRaf);
     D.removeEventListener('scroll',scheduleSheetPosition,true);
     D.removeEventListener('pointermove',modalSortPointerMove,true);
@@ -4235,5 +4313,5 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   if(disposed)return;
   void restoreLocalFonts();
   if(open===null)toggle();
-  console.log('[人设档案] Persona Archive v1.48.0 扩展已载入');
+  console.log('[人设档案] Persona Archive v1.48.1 扩展已载入');
 }

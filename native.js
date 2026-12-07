@@ -67,33 +67,39 @@ export function createNativeApi(context, personas, tavern, ensureImageFormatSupp
         return getPersona(id);
     }
 
-    async function updatePersonaWith(id, update) {
+    async function updatePersonaWith(id, update, { deferSave = false } = {}) {
         const previous = getPersona(id);
         if (!previous) throw Error('要编辑的人设已不存在');
         const next = await update({ ...previous });
+        const descriptorKeys = ['title', 'description', 'position', 'depth', 'role', 'lorebook'];
+        const edited = descriptorKeys.filter(key => next[key] !== undefined && next[key] !== previous[key]);
         const avatarChanged = next.avatar !== previous.avatar;
         if (avatarChanged) await uploadAvatar(id, next.avatar);
-        if (!hasPersona(id)) throw Error('人设已在其他操作中删除');
+        const current = getPersona(id);
+        if (!current) throw Error('人设已在其他操作中删除');
         const state = settings();
-        const existing = state.persona_descriptions[id];
-        const descriptor = existing && typeof existing === 'object' ? existing : {};
-        for (const key of ['title', 'description', 'position', 'depth', 'role', 'lorebook']) {
-            if (next[key] !== undefined) descriptor[key] = next[key];
+        const renamed = next.name !== previous.name && next.name !== current.name;
+        if (renamed) {
+            state.personas[id] = next.name;
+            if (personas.user_avatar === id) tavern.setUserName(next.name, { toastPersonaNameChange: false });
         }
-        state.persona_descriptions[id] = descriptor;
-        state.personas[id] = next.name;
-        if (personas.user_avatar === id) {
-            if (next.name !== previous.name) tavern.setUserName(next.name, { toastPersonaNameChange: false });
-            state.persona_description = descriptor.description;
-            for (const key of ['position', 'depth', 'role', 'lorebook']) {
-                if (descriptor[key] !== undefined) state['persona_description_' + key] = descriptor[key];
+        if (edited.length) {
+            const existing = state.persona_descriptions[id];
+            const descriptor = existing && typeof existing === 'object' ? existing : { description: current.description };
+            for (const key of edited) descriptor[key] = next[key];
+            state.persona_descriptions[id] = descriptor;
+            if (personas.user_avatar === id) {
+                state.persona_description = descriptor.description;
+                for (const key of ['position', 'depth', 'role', 'lorebook']) {
+                    if (descriptor[key] !== undefined) state['persona_description_' + key] = descriptor[key];
+                }
+                personas.setPersonaDescription();
             }
-            personas.setPersonaDescription();
         }
         const c = context();
-        c.saveSettingsDebounced();
-        if (previous.name !== next.name) {
-            await c.eventSource.emit(c.eventTypes.PERSONA_RENAMED, { avatarId: id, oldName: previous.name, newName: next.name });
+        if (!deferSave) c.saveSettingsDebounced();
+        if (renamed) {
+            await c.eventSource.emit(c.eventTypes.PERSONA_RENAMED, { avatarId: id, oldName: current.name, newName: next.name });
         }
         await c.eventSource.emit(c.eventTypes.PERSONA_UPDATED, id);
         if (avatarChanged) {
@@ -104,11 +110,50 @@ export function createNativeApi(context, personas, tavern, ensureImageFormatSupp
         return getPersona(id);
     }
 
+    async function persistDetail(key, { id, persona, card, folder, avatarRevision }) {
+        const expectedCard = JSON.stringify([card, folder, avatarRevision]);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        // SillyTavern handles POST errors internally. Read the stored snapshot to
+        // distinguish a completed save from one that only updated the browser.
+        let snapshot;
+        try {
+            const timeout = new Promise((_, reject) => {
+                controller.signal.addEventListener('abort', () => reject(Error('等待酒馆保存超时，请重试')), { once: true });
+            });
+            const readSavedSettings = async () => {
+                await tavern.saveSettings();
+                if (controller.signal.aborted) return null;
+                const response = await fetch('/api/settings/get', {
+                    method: 'POST',
+                    headers: context().getRequestHeaders(),
+                    body: '{}',
+                    cache: 'no-store',
+                    signal: controller.signal,
+                });
+                if (!response.ok) throw Error('酒馆设置回读失败（HTTP ' + response.status + '），请重试');
+                return (await response.json()).settings;
+            };
+            snapshot = await Promise.race([readSavedSettings(), timeout]);
+        } finally {
+            clearTimeout(timer);
+        }
+        const stored = snapshot ? JSON.parse(snapshot) : null;
+        const archive = stored?.extension_settings?.[key];
+        const power = stored?.power_user;
+        const descriptor = power?.persona_descriptions?.[id];
+        const fieldsMatch = power?.personas?.[id] !== undefined && Object.entries(persona).every(([field, value]) =>
+            (field === 'name' ? power.personas[id] : descriptor?.[field]) === value);
+        const cardMatches = archive && JSON.stringify([archive.cards?.[id], archive.members?.[id] ?? '', archive.avatarRevisions?.[id]]) === expectedCard;
+        if (!fieldsMatch || !cardMatches) throw Error('酒馆尚未确认人设和卡面已保存，请重试');
+    }
+
     return {
         personas,
         createPersona,
         getPersona,
         updatePersonaWith,
+        persistDetail,
         getPersonaIds: () => Object.keys(settings().personas),
         getCurrentPersonaId: () => personas.user_avatar,
         getWorldbookNames: () => context().getWorldInfoNames(),
