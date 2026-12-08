@@ -972,6 +972,7 @@ export default async function mount(nativeApi) {
   }
   function scheduleSheetPosition(event){
     syncOrganizeDock();
+    if(event?.type==='resize' && !modal.hidden && modalMode==='detail')syncDetailPageButtons();
     // Tool scrolling must never move or refit the editing canvas. Some host
     // themes also scroll hidden ancestors when a preview receives focus.
     if(event?.type==='scroll' && event.target?.nodeType && modal.contains(event.target))return;
@@ -1973,6 +1974,22 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     fillLiveThemePreviews();
   }
   function cleanupFile() { if (modalFileUrl) URL.revokeObjectURL(modalFileUrl); modalFileUrl = null; modalFile = null; }
+  function selectPendingAvatar(input){
+    const file=input.files?.[0];if(!file)return;
+    const status=mdl('#pa-avatar-error');
+    let error='',previewUrl;
+    if(!file.type.startsWith('image/'))error='请选择图片文件';
+    else if(file.size>12*1024*1024)error='图片超过 12 MB，请压缩后上传';
+    else{
+      try{previewUrl=URL.createObjectURL(file);}
+      catch{error='无法预览这张图片，请重新选择';}
+    }
+    if(status)status.textContent=error && modalFile?error+'。已保留上一张待保存的头像。':error;
+    if(error){input.value='';return;}
+    cleanupFile();modalFile=file;modalFileUrl=previewUrl;
+    const img=mdl('#mm-editimg');if(img){img.src=previewUrl;img.hidden=false;}
+    if(modalMode==='detail')updateEditorVisualPreview();
+  }
   function detailChanged() {
     if(modalMode==='persona-create'){
       const form=mdl('#pa-native-create');
@@ -2317,7 +2334,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       <form id="pa-native-create" autocomplete="off">
         <label class="mm-label">人设名字（必填）<input class="mm-input" name="newname" maxlength="140" placeholder="例如：秋庭千鹤" required></label>
         <label class="mm-label">显示标题（可选）<input class="mm-input" name="newtitle" maxlength="300" placeholder="例如：雨夜来信"></label>
-        <div class="mm-persona-top pa-create-avatar"><div class="mm-avatar"><img id="mm-editimg" alt="新头像预览" hidden></div><div class="mm-coverhint"><label>＋ 选择头像<input id="mm-avatarfile" accept="image/*" type="file"></label><span class="mm-muted">可从手机相册选择，留空使用酒馆默认头像</span></div></div>
+        <div class="mm-persona-top pa-create-avatar"><div class="mm-avatar"><img id="mm-editimg" alt="新头像预览" hidden></div><div class="mm-coverhint"><label>＋ 选择头像<input id="mm-avatarfile" accept="image/*" type="file" aria-describedby="pa-avatar-error"></label><span id="pa-avatar-error" class="pa-avatar-error" role="status"></span><span class="mm-muted">可从手机相册选择，留空使用酒馆默认头像</span></div></div>
         <label class="mm-label">人设描述<textarea class="mm-textarea" name="newdescription" rows="7" placeholder="人物设定、身份、习惯、背景等"></textarea></label>
         <label class="mm-label">所属分类<select class="mm-input" name="newfolder">${folderOpts.join('')}</select></label>
         <label class="mm-label">小卡标签<textarea class="mm-input" name="newtags" rows="2" placeholder="例如：原创、现代、温柔"></textarea></label>
@@ -2592,10 +2609,10 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     updateEditorVisualPreview();
     if(recordUndo)recordDecorationUndo();
   }
-  function readDecorationUndoDraft(){
+  function readDecorationUndoDraft({raw=false} = {}){
     const fields=mdl('#mm-detailform').elements;
     return {
-      decorations:JSON.stringify(readDecorationDraft()),
+       decorations:raw?fields.paDecorations.value:JSON.stringify(readDecorationDraft()),
       selected:Number(mdl('.pa-decor-editor').dataset.selected),
       filterColor:fields.photoFilterColor.value,
       filterOpacity:fields.photoFilterOpacity.value,
@@ -2686,25 +2703,58 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   function enterDecorationStudio(){
     if(modalMode!=='detail'||busy||decorationStudio)return;
     const form=mdl('#mm-detailform'),holder=mdl('[data-live-material]'),editor=mdl('.pa-decor-editor'),body=mdl('.mm-modalbody');if(!form||!holder||!editor||!body)return;
+    const design=form.__paStyleDraft?.active??'auto';
+    const remembered=(form.__paDecorationStudios ||= new Map()).get(design);
+    // Compare the form values independently of preview size and device orientation.
+    const resumesDraft=remembered && sameDecorationUndoDraft(remembered.draft,readDecorationUndoDraft({raw:true}));
+    if(resumesDraft)editor.dataset.selected=String(remembered.draft.selected);
+    const tab=remembered?.tab??'props',large=remembered?.previewSize==='large';
     const holderAnchor=D.createComment('decoration preview position'),editorAnchor=D.createComment('decoration editor position');
     holder.before(holderAnchor);editor.before(editorAnchor);
-    const studio=D.createElement('section');studio.className='pa-decor-studio';studio.dataset.tab='props';studio.setAttribute('aria-label','装饰工作台');
-    studio.innerHTML='<div class="pa-studio-preview"><div class="pa-studio-bar"><select data-studio-layer aria-label="选择装饰图层"></select><button type="button" data-decor-undo disabled>撤销</button><button type="button" data-studio-preview-size aria-pressed="false">放大卡面</button><button type="button" data-decor-studio-close>返回资料</button></div><div class="pa-studio-canvas"></div><p class="pa-studio-hint">点选后拖动移动 · ↔ 调大小 · ↻ 旋转</p></div><nav class="pa-studio-tabs" aria-label="装饰工具"><button type="button" data-studio-tab="props" aria-pressed="true">属性</button><button type="button" data-studio-tab="add" aria-pressed="false">加素材</button><button type="button" data-studio-tab="templates" aria-pressed="false">模板</button><button type="button" data-studio-tab="layers" aria-pressed="false">图层</button><button type="button" data-studio-tab="filter" aria-pressed="false">滤镜</button></nav><div class="pa-studio-tools"></div>';
-    decorationStudio={studio,holder,editor,holderAnchor,editorAnchor,expanded:modal.dataset.expanded,scroll:body.scrollTop,editorOpen:editor.open,heading:mdl('.mm-modalhead h3')?.textContent,undoHistory:[],undoDraft:null,undoField:null};
-    form.append(studio);studio.querySelector('.pa-studio-canvas').append(holder);studio.querySelector('.pa-studio-tools').append(editor);editor.hidden=false;editor.open=true;renderDecorationControls();
+    const studio=D.createElement('section');
+    studio.className='pa-decor-studio';studio.dataset.tab=tab;studio.dataset.previewSize=large?'large':'normal';
+    studio.setAttribute('aria-label','装饰工作台');
+    const tabs=[['props','属性'],['add','加素材'],['templates','模板'],['layers','图层'],['filter','滤镜']];
+    studio.innerHTML=`
+      <div class="pa-studio-preview">
+        <div class="pa-studio-bar">
+          <select data-studio-layer aria-label="选择装饰图层"></select>
+          <button type="button" data-decor-undo disabled>撤销</button>
+          <button type="button" data-studio-preview-size aria-pressed="${large}">${large?'缩小卡面':'放大卡面'}</button>
+          <button type="button" data-decor-studio-close>返回编辑</button>
+        </div>
+        <div class="pa-studio-canvas"></div><p class="pa-studio-hint">点选后拖动移动 · ↔ 调大小 · ↻ 旋转</p>
+      </div>
+      <nav class="pa-studio-tabs" aria-label="装饰工具">
+        ${tabs.map(([id,label])=>`<button type="button" data-studio-tab="${id}" aria-pressed="${tab===id}">${label}</button>`).join('')}
+      </nav>
+      <div class="pa-studio-tools"></div>`;
+    const tools=studio.querySelector('.pa-studio-tools');
+    decorationStudio={studio,holder,editor,holderAnchor,editorAnchor,form,design,tools,
+      expanded:modal.dataset.expanded,scroll:body.scrollTop,editorOpen:editor.open,heading:mdl('.mm-modalhead h3')?.textContent,
+      undoHistory:resumesDraft?remembered.undoHistory:[],undoDraft:null,undoField:null};
+    form.append(studio);studio.querySelector('.pa-studio-canvas').append(holder);tools.append(editor);editor.hidden=false;editor.open=true;renderDecorationControls();
     modal.dataset.decorStudio='1';modal.dataset.expanded='1';holder.dataset.decorCompare='0';
     const heading=mdl('.mm-modalhead h3');if(heading)heading.textContent='装饰工作台';
     const compare=editor.querySelector('[data-decor-compare]');if(compare){compare.setAttribute('aria-pressed','false');compare.textContent='查看原卡';}
     const toggle=mdl('[data-decor-edit-toggle]');if(toggle)toggle.checked=true;
     body.scrollTop=0;positionSheet();updateEditorVisualPreview(true);syncDecorationEditMode();syncDecorationStudioLayers();
+    ensureDecorationTabContent(tab);
     decorationStudio.undoDraft=readDecorationUndoDraft();
+    syncDecorationUndoButton();
     if(typeof fitSignatureLettering==='function')fitSignatureLettering(studio);
+    tools.scrollTop=remembered?.toolScroll??0;
   }
   function exitDecorationStudio(restore=true){
     const s=decorationStudio;if(!s)return;
+    if(typeof stopDecorationGesture==='function')stopDecorationGesture();else decorationDrag=null;
     releaseTemplateCards(s.editor);
-    decorationStudio=null;if(typeof stopDecorationGesture==='function')stopDecorationGesture();else decorationDrag=null;
+    decorationStudio=null;
     if(!restore){modal.dataset.decorStudio='0';return;}
+    s.form.__paDecorationStudios.set(s.design,{
+      tab:s.studio.dataset.tab,previewSize:s.studio.dataset.previewSize,toolScroll:s.tools.scrollTop,
+      draft:readDecorationUndoDraft({raw:true}),undoHistory:s.undoHistory,
+    });
     s.editor.hidden=true;s.holderAnchor.replaceWith(s.holder);s.editorAnchor.replaceWith(s.editor);s.studio.remove();
     modal.dataset.decorStudio='0';modal.dataset.expanded=s.expanded||'0';s.editor.open=s.editorOpen;
     const heading=mdl('.mm-modalhead h3');if(heading)heading.textContent=s.heading||'编辑人设';
@@ -2744,6 +2794,37 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       handle.style.top=Math.max(edge,Math.min(h.height-edge,y-h.top))+'px';
     }
   }
+  function usesDetailPages(){
+    const view=D.defaultView||W;
+    return view.matchMedia?.('(max-width:600px)')?.matches??(view.innerWidth<=600);
+  }
+  function syncDetailPageButtons(){
+    const paged=usesDetailPages();
+    for(const button of modal.querySelectorAll('[data-editor-jump][aria-controls]')){
+      if(paged)button.setAttribute('aria-pressed',String(button.dataset.editorJump===modal.dataset.detailPage));
+      else button.removeAttribute('aria-pressed');
+    }
+  }
+  function showDetailPage(page){
+    if(modal.dataset.detailPage===page)return;
+    const form=mdl('#mm-detailform'),body=mdl('.mm-modalbody');
+    if(!form||!body)return;
+    const scroll=form.__paDetailScroll ||= {};
+    scroll[modal.dataset.detailPage]=body.scrollTop;
+    modal.dataset.detailPage=page;
+    syncDetailPageButtons();
+    if(page==='card')updateEditorVisualPreview(true);
+    positionSheet();
+    body.scrollTop=scroll[page]??0;
+  }
+  function revealDetailField(field){
+    const page=field?.closest?.('[data-detail-panel]')?.dataset.detailPanel;
+    if(!page||!usesDetailPages())return;
+    if(decorationStudio)exitDecorationStudio();
+    showDetailPage(page);
+    for(let details=field.closest('details');details;details=details.parentElement?.closest('details'))details.open=true;
+    field.focus();
+  }
   function showDetails(id) {
     const p = getData(id);
     if (!p) {
@@ -2755,17 +2836,41 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     cleanupFile(); modalIds=[id]; modalPersona={ name:String(p.name ?? ''),title:String(p.title ?? ''),description:String(p.description ?? ''),...nativeInfo(id) };
     const cfg=cardsOf(id);
     const options = [`<option value="">未分类</option>`, ...state.folders.map(x => `<option value="${$escape(x.id)}" ${belong(id)===x.id?'selected':''}>${$escape(x.name)}</option>`)].join('');
+    modal.dataset.detailPage='info';
     showModal('detail', header('编辑人设', `
-      <nav class="pa-editor-jumps" aria-label="编辑区域"><button type="button" data-editor-jump="info">资料</button><button type="button" data-editor-jump="card">卡面</button><button type="button" data-editor-jump="decor">装饰工作台</button></nav>
-      <div class="mm-persona-top"><div class="mm-avatar"><img id="mm-editimg" src="${$escape(fileAvatar(id))}" alt="当前人设头像"></div><div class="mm-coverhint"><strong>${$escape(nameOf(id))}</strong><label>📷 更换头像<input type="file" accept="image/*" id="mm-avatarfile"></label><button type="button" class="pa-duplicate-entry" data-modal="copy-from-detail">▣ 复制此人设</button><span class="mm-muted">支持从手机相册选择新头像<br>点击保存后上传，并核对酒馆原生头像</span></div></div>
-      <form id="mm-detailform"><label class="mm-label">人设名称<input class="mm-input" name="name" maxlength="140" required value="${$escape(modalPersona.name)}"></label>${cardTextStyleFields(cfg,'name','卡面姓名样式')}
+      <nav class="pa-editor-jumps" aria-label="编辑区域">
+        <button type="button" data-editor-jump="info" aria-controls="pa-detail-info">资料</button>
+        <button type="button" data-editor-jump="card" aria-controls="pa-detail-card">卡面</button>
+        <button type="button" data-editor-jump="decor">装饰工作台</button>
+      </nav>
+      <form id="mm-detailform">
+      <section id="pa-detail-info" data-detail-panel="info" aria-label="资料">
+      <div class="mm-persona-top"><div class="mm-avatar"><img id="mm-editimg" src="${$escape(fileAvatar(id))}" alt="当前人设头像"></div><div class="mm-coverhint"><strong>${$escape(nameOf(id))}</strong><label>📷 更换头像<input type="file" accept="image/*" id="mm-avatarfile" aria-describedby="pa-avatar-error"></label><span id="pa-avatar-error" class="pa-avatar-error" role="status"></span><button type="button" class="pa-duplicate-entry" data-modal="copy-from-detail">▣ 复制此人设</button><span class="mm-muted">支持从手机相册选择新头像<br>点击保存后上传，并核对酒馆原生头像</span></div></div>
+      <label class="mm-label">人设名称<input class="mm-input" name="name" maxlength="140" required value="${$escape(modalPersona.name)}"></label>
       <label class="pa-rename-sync" id="pa-rename-sync" hidden><input type="checkbox" name="renameSync"><span><b>改名后更新当前聊天的旧署名</b><small>仅更新当前打开的聊天里与旧名完全一致的用户消息；不修改正文、不批量改其他聊天。建议先备份聊天。</small></span></label>
       <label class="mm-label">显示标题（可选）<input class="mm-input" name="title" maxlength="300" value="${$escape(modalPersona.title)}"></label>
       <label class="mm-label">所属分类<select class="mm-input" name="folder">${options}</select></label>
       <label class="mm-label">人设描述<textarea class="mm-textarea" name="description" rows="7" placeholder="填写人物性格、身份、背景等…">${$escape(modalPersona.description)}</textarea></label>
+      <label class="mm-label">个人标签（用顿号、逗号或换行分隔）<textarea class="mm-input" name="tags" rows="2" placeholder="例如：清冷、白毛、现代、慢热">${$escape(cfg.tags.join('、'))}</textarea></label>
+      ${nativeExtraFields(id)}
+      <section class="mm-bindings" aria-label="酒馆原生关联">
+        <div class="mm-bind-heading"><b>CONNECTIONS / 关联与绑定</b><small>以下操作写入酒馆本身，不是脚本的虚拟标签</small></div>
+        <div class="mm-bindstatus" id="mm-bindstatus">${bindingSummary(id)}</div>
+        <div class="mm-bindtools">
+          <button type="button" data-bind="chat" class="mm-bindbtn"><b>绑定当前聊天</b><small>返回此聊天时自动选用</small></button>
+          <button type="button" data-bind="character" class="mm-bindbtn"><b>绑定当前角色</b><small>进入这张角色卡的聊天时使用</small></button>
+          <button type="button" data-bind="default" class="mm-bindbtn"><b>设为默认人设</b><small>没有其他锁定时使用</small></button>
+        </div>
+        <p class="mm-muted">绑定前会切换到本张人设；再次点击当前已绑定的项目可解除。角色绑定只针对当前打开的角色卡，其他已绑定角色可在酒馆原生界面查看。</p>
+        <div class="pm-links-title">已关联的角色或群聊 <small>可单独解除；聊天绑定保存在每个聊天内，无法在此穷举</small></div>
+        <div class="pm-connections" id="mm-connection-list">${connectionRows(id)}</div>
+      </section>
+      <p class="mm-muted">需要转换角色卡、备份与恢复或更多原生操作，请使用上方「人设设置」。</p>
+      </section>
+      <section id="pa-detail-card" data-detail-panel="card" aria-label="卡面">
       <div class="pm-editorcard"><div class="pm-editor-eyebrow">小卡设置</div>
         ${cardAppearanceFields(cfg)}${decorationEditorFields(cfg)}
-        <label class="mm-label">个人标签（用顿号、逗号或换行分隔）<textarea class="mm-input" name="tags" rows="2" placeholder="例如：清冷、白毛、现代、慢热">${$escape(cfg.tags.join('、'))}</textarea></label>
+        ${cardTextStyleFields(cfg,'name','卡面姓名样式')}
         <label class="mm-label">卡面艺术字 / 小副标题<input class="mm-input" name="subtitle" maxlength="72" value="${$escape(cfg.subtitle)}" placeholder="Winter note."></label>${cardTextStyleFields(cfg,'subtitle','副标题样式')}
         <div class="pa-gamebox-controls" data-gamebox-controls ${resolveCardDesign(cfg.design)==='gamebox'?'':'hidden'}>
           <div class="pa-material-title"><b>NS / 游戏卡盒</b><small>封套与简介随这张人设的游戏卡盒款式独立保存</small></div>
@@ -2796,24 +2901,11 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
         <label class="mm-label">透明 PNG 装饰图床链接（可选，仅 HTTPS）<input class="mm-input" type="url" name="overlay" maxlength="1800" value="${$escape(cfg.overlay)}" placeholder="https://example.com/decor.png"></label>
         <p class="mm-muted">装饰图叠在正面卡面最上层，不影响人设头像；建议使用透明 PNG / WebP。图片加载取决于图床访问和防盗链设置。</p>
       </div>
-        ${nativeExtraFields(id)}
-      </form>
-      <section class="mm-bindings" aria-label="酒馆原生关联">
-        <div class="mm-bind-heading"><b>CONNECTIONS / 关联与绑定</b><small>以下操作写入酒馆本身，不是脚本的虚拟标签</small></div>
-        <div class="mm-bindstatus" id="mm-bindstatus">${bindingSummary(id)}</div>
-        <div class="mm-bindtools">
-          <button type="button" data-bind="chat" class="mm-bindbtn"><b>绑定当前聊天</b><small>返回此聊天时自动选用</small></button>
-          <button type="button" data-bind="character" class="mm-bindbtn"><b>绑定当前角色</b><small>进入这张角色卡的聊天时使用</small></button>
-          <button type="button" data-bind="default" class="mm-bindbtn"><b>设为默认人设</b><small>没有其他锁定时使用</small></button>
-        </div>
-        <p class="mm-muted">绑定前会切换到本张人设；再次点击当前已绑定的项目可解除。角色绑定只针对当前打开的角色卡，其他已绑定角色可在酒馆原生界面查看。</p>
-
-        <div class="pm-links-title">已关联的角色或群聊 <small>可单独解除；聊天绑定保存在每个聊天内，无法在此穷举</small></div>
-        <div class="pm-connections" id="mm-connection-list">${connectionRows(id)}</div>
       </section>
-      <p class="mm-muted">需要转换角色卡、备份与恢复或更多原生操作，请使用上方「人设设置」。</p>
+      </form>
     `, `<button type="button" class="mm-btn" data-modal="close">取消</button><button type="button" class="mm-btn mm-primary" data-modal="save-detail">保存修改</button>`));
     const form=mdl('#mm-detailform');if(form)initializeCardStyleDraft(form,id);
+    syncDetailPageButtons();
     const role=mdl('[name="role"]');if(role)role.value=String(nativeInfo(id).role);
     prepareEditorVisualPreview();updateRenameSyncControl();renderDecorationControls();updateEditorVisualPreview();installDecorationStudioEntries();
   }
@@ -3184,21 +3276,30 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   async function saveDetail() {
     if (busy || modalMode !== 'detail') return;
     const id = modalIds[0], form = mdl('#mm-detailform'); if (!form) return;
+    const warnField=(name,message)=>{
+      revealDetailField(form.elements[name]);
+      return notify(message,'warning');
+    };
     const inputName=form.elements.name.value;
     const next = {name:inputName===modalPersona.name?inputName:inputName.trim(),title:form.elements.title.value,description:form.elements.description.value};
     const folder = form.elements.folder.value;
     const extra={position:Number(form.elements.position.value),depth:Number(form.elements.depth.value),role:Number(form.elements.role.value),lorebook:form.elements.lorebook.value.trim()};
-    if(![0,2,3,4,9].includes(extra.position)||!Number.isInteger(extra.depth)||extra.depth<0||extra.depth>999||!Number.isFinite(extra.role))return notify('描述注入参数无效','warning');
+    if(![0,2,3,4,9].includes(extra.position))return warnField('position','描述注入位置无效');
+    if(!Number.isInteger(extra.depth)||extra.depth<0||extra.depth>999)return warnField('depth','描述注入深度应为 0 到 999 的整数');
+    if(!Number.isFinite(extra.role))return warnField('role','描述注入身份无效');
     if(extra.lorebook){
       const getNames=helper('getWorldbookNames');
-      if(getNames){try{const names=worldbookNames();if(names.length && !names.includes(extra.lorebook) && extra.lorebook!==modalPersona.lorebook)return notify('找不到这个世界书，请从下拉列表选择','warning');}catch(err){console.warn('[人设档案] 世界书验证失败',err);}}
+      if(getNames){try{const names=worldbookNames();if(names.length && !names.includes(extra.lorebook) && extra.lorebook!==modalPersona.lorebook)return warnField('lorebook','找不到这个世界书，请从下拉列表选择');}catch(err){console.warn('[人设档案] 世界书验证失败',err);}}
     }
     const chosenColor=form.elements.cardcolor.value;
     const newHex=normalizeCardHex(form.elements.cardhex?.value||'');
-    if(chosenColor==='custom' && !newHex)return notify('自定义色值格式不正确，请输入 #RRGGBB 或 #RGB','warning');
+    if(chosenColor==='custom' && !newHex)return warnField('cardhex','自定义色值格式不正确，请输入 #RRGGBB 或 #RGB');
     const paletteMode=form.elements.paletteMode.value;
     const gradientColors=[0,1,2].map(i=>normalizeCardHex(form.elements['gradHex'+i].value));
-    if(paletteMode!=='solid' && gradientColors.slice(0,paletteMode==='trio'?3:2).some(c=>!c))return notify('渐变 HEX 格式不正确，请检查色值','warning');
+    if(paletteMode!=='solid'){
+      const invalidColor=gradientColors.slice(0,paletteMode==='trio'?3:2).findIndex(color=>!color);
+      if(invalidColor!==-1)return warnField('gradHex'+invalidColor,'渐变 HEX 格式不正确，请检查色值');
+    }
     const mistMode=form.elements.mistMode.value;
     const nextCards = { tags:splitTags(form.elements.tags.value),subtitle:form.elements.subtitle.value.trim().slice(0,72),color:chosenColor,hex:newHex||cardsOf(id).hex,overlay:sanitizeUrl(form.elements.overlay.value),design:form.elements.carddesign.value,
       paletteMode,gradientColors,gradientAngle:Number(form.elements.gradAngle.value),mistMode,
@@ -3207,11 +3308,11 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       mistStrength:Number(form.elements.mistStrength.value),mistArea:form.elements.mistArea.value,mistMotion:form.elements.mistMotion.checked,...readCardAppearanceForm(form,id)};
     if(form.querySelector?.('[data-print-text-panel]'))nextCards.printText=readPrintTextControls(form,cardsOf(id),resolveCardDesign(nextCards.design));
     for(const key of ['name','subtitle','decoration']){
-      const color=form.elements['paText'+key+'Color']?.value.trim();
-      if(color && !normalizeCardHex(color))return notify('文字颜色格式不正确，请输入 #RRGGBB 或留空','warning');
+      const field='paText'+key+'Color',color=form.elements[field]?.value.trim();
+      if(color && !normalizeCardHex(color))return warnField(field,'文字颜色格式不正确，请输入 #RRGGBB 或留空');
     }
-    if(form.elements.overlay.value.trim() && !nextCards.overlay) return notify('装饰图链接必须是 HTTPS 图片地址','warning');
-    if (!next.name.trim()) return notify('人设名称不能为空','warning');
+    if(form.elements.overlay.value.trim() && !nextCards.overlay) return warnField('overlay','装饰图链接必须是 HTTPS 图片地址');
+    if(!next.name.trim())return warnField('name','人设名称不能为空');
     const uploadingAvatar=modalFile!==null;
     const editedFields=values=>Object.fromEntries(Object.entries(values).filter(([key,value])=>value!==modalPersona[key]));
     const textPatch=editedFields(next),promptPatch=editedFields(extra);
@@ -3752,6 +3853,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     const b=e.target.closest('button');if(!b || !modal.contains(b))return;
     if(b.dataset.editorJump && modalMode==='detail'){
       if(b.dataset.editorJump==='decor'){enterDecorationStudio();return;}
+      if(usesDetailPages()){showDetailPage(b.dataset.editorJump);return;}
       if(b.dataset.editorJump==='card')updateEditorVisualPreview(true);
       const body=mdl('.mm-modalbody'),target=mdl(b.dataset.editorJump==='card'?'.pa-appearance-editor':'.mm-persona-top');
       if(body && target){
@@ -4017,14 +4119,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       return;
     }
     if(e.target.matches('[data-persona-pick]')){ const id=e.target.dataset.personaPick;e.target.checked?modalPick.add(id):modalPick.delete(id);mdl('#mm-picker-count').textContent=`已选 ${modalPick.size} 个`;}
-    if(e.target.id==='mm-avatarfile'){
-      cleanupFile();const f=e.target.files?.[0];if(!f)return;
-      if(!f.type.startsWith('image/'))return notify('请选图片格式','warning');
-      if(f.size>12*1024*1024)return notify('图片超过 12 MB，请压缩后上传','warning');
-      modalFile=f;modalFileUrl=URL.createObjectURL(f);
-      const img=mdl('#mm-editimg');if(img){img.src=modalFileUrl;img.hidden=false;}
-      if(modalMode==='detail')updateEditorVisualPreview();
-    }
+    if(e.target.id==='mm-avatarfile')selectPendingAvatar(e.target);
   });
   modal.addEventListener('keydown',e=>{
     if(modalMode!=='detail'||e.key!=='Enter')return;
@@ -4217,6 +4312,11 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   D.addEventListener('pointermove',modalSortPointerMove,{passive:false,capture:true});
   D.addEventListener('pointerup',modalSortPointerEnd,{passive:true,capture:true});
   D.addEventListener('pointercancel',modalSortPointerEnd,{passive:true,capture:true});
+  modal.addEventListener('invalid',e=>{
+    if(modalMode!=='detail'||busy||!usesDetailPages()||e.target.form?.id!=='mm-detailform')return;
+    const firstInvalid=[...e.target.form.elements].find(field=>field.willValidate&&!field.validity.valid);
+    if(e.target===firstInvalid)revealDetailField(e.target);
+  },true);
   modal.addEventListener('submit',e=>{e.preventDefault();if(modalMode==='detail')void saveDetail();else if(modalMode==='persona-create')void createNativePersonaFromForm();});
   modal.addEventListener('keydown',e=>{
     if(modalMode==='detail' && e.target.matches('[data-photo-drag-preview]') && e.target.dataset.dragEnabled==='1' && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
@@ -4313,5 +4413,5 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   if(disposed)return;
   void restoreLocalFonts();
   if(open===null)toggle();
-  console.log('[人设档案] Persona Archive v1.48.1 扩展已载入');
+  console.log('[人设档案] Persona Archive v1.48.2 扩展已载入');
 }

@@ -2379,9 +2379,18 @@
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps {display:flex;position:sticky;top:-1px;z-index:30;gap:5px;padding:5px 0 7px;margin:0 0 12px;background:var(--pa-ui-field,#fffcfa);border-bottom:1px solid var(--pa-ui-line,#d6c3cd)}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button {flex:1;min-height:44px;min-width:0;padding:8px 5px;border:1px solid var(--pa-ui-line,#d6c3cd);border-radius:7px;background:var(--pa-ui-raised,#fffaf7);color:var(--pa-ui-text,#443b45);font:600 12px/1.4 system-ui,sans-serif;cursor:pointer}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button:active {background:var(--pa-ui-soft,#eddee6)}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-avatar-error {color:var(--pa-ui-danger,#a83d51);font-size:12px;line-height:1.5}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-avatar-error:empty {position:absolute}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type {margin:6px 0 18px;padding:10px;border-color:var(--pa-ui-line,#d6c3cd);background:var(--pa-ui-field,#fffcfa);grid-template-columns:minmax(0,1fr) minmax(0,1fr);color:var(--pa-ui-text,#443b45)}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type legend {color:var(--pa-ui-sub,#786773);font-size:10px}
 @media(max-width:600px){
+  #ql-persona-organizer #ql-personamart-v5-dialog[data-detail-page="info"] [data-detail-panel="card"],
+  #ql-persona-organizer #ql-personamart-v5-dialog[data-detail-page="card"] [data-detail-panel="info"] {display:none}
+  #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button[aria-pressed="true"] {
+    background:var(--pa-ui-soft,#eddee6);border-color:var(--pa-ui-accent,#916c83);font-weight:750
+  }
+  #ql-persona-organizer #ql-personamart-v5-dialog #pa-detail-card>.pm-editorcard {margin-top:0}
+  #ql-persona-organizer #ql-personamart-v5-dialog #pa-detail-card>.pm-editorcard>.pm-editor-eyebrow {display:none}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type select {font-size:16px;min-height:44px;min-width:0}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type input[type="range"] {min-height:36px}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type .pa-text-color {grid-template-columns:34px minmax(0,1fr) 28px;gap:3px}
@@ -2859,7 +2868,7 @@
   line-height:1.55;
   overflow-wrap:anywhere;
 }
-#ql-persona-organizer[data-ui]:not([data-ui="cream"]) #ql-personamart-v5-dialog #mm-detailform>.mm-label>.mm-input {
+#ql-persona-organizer[data-ui]:not([data-ui="cream"]) #ql-personamart-v5-dialog #pa-detail-info>.mm-label>.mm-input {
   font-size:14px!important;
 }
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) #ql-personamart-v5-dialog .mm-textarea[name="description"] {
@@ -2917,7 +2926,7 @@
   #ql-persona-organizer[data-ui]:not([data-ui="cream"]) #ql-personamart-v5-dialog .mm-modalhead .mm-x {
     min-width:44px!important;
   }
-  #ql-persona-organizer[data-ui]:not([data-ui="cream"]) #ql-personamart-v5-dialog #mm-detailform>.mm-label>.mm-input,
+  #ql-persona-organizer[data-ui]:not([data-ui="cream"]) #ql-personamart-v5-dialog #pa-detail-info>.mm-label>.mm-input,
   #ql-persona-organizer[data-ui]:not([data-ui="cream"]) #ql-personamart-v5-dialog .mm-textarea[name="description"] {
     font-size:16px!important;
   }
