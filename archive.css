@@ -2766,6 +2766,16 @@
     transform:rotate(24deg) translateX(80%)!important;
   }
 }
+/* Keep the artwork and both faces, but skip continuous and hover animations. */
+#ql-personamart-v5-dialog [data-card-effect="lite"] { grid-column:1/-1 }
+#ql-persona-organizer.pm-lite-on #mm-grid .pm-carditem,
+#ql-persona-organizer.pm-lite-on #mm-grid .pm-carditem *,
+#ql-persona-organizer.pm-lite-on #mm-grid .pm-carditem *::before,
+#ql-persona-organizer.pm-lite-on #mm-grid .pm-carditem *::after {
+  animation:none!important;
+  transition:none!important;
+  will-change:auto!important;
+}
 
 /* Independent printed graphics. Every font unit refers to the component width. */
 #ql-persona-organizer .pa-reference-decoration .d-flat {display:block;position:relative;width:100%;container-type:inline-size;color:var(--color);font-family:Arial,'Microsoft YaHei',sans-serif;line-height:1;isolation:isolate}

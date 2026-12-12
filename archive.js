@@ -124,6 +124,7 @@ export default async function mount(nativeApi) {
   state.view = state.view === 'list' ? 'list' : 'grid';
   state.shell = !!state.shell;
   state.foil = !!state.foil;
+  state.lite = state.lite === true;
   state.quietNativePersonaNotices = state.quietNativePersonaNotices !== false;
   state.recentPersonaIds = Array.isArray(state.recentPersonaIds)
     ? [...new Set(state.recentPersonaIds.filter(id=>typeof id==='string' && id))].slice(0,5)
@@ -293,10 +294,19 @@ export default async function mount(nativeApi) {
     const active=normalizeCardStyle(styleProfiles[resolveCardDesign(design,theme)]||{},resolveCardDesign(design,theme));
     return {...record,...active,design,tags:Array.isArray(record.tags)?record.tags.filter(x=>typeof x==='string').slice(0,18):[],styleProfiles};
   }
+  // Search and list rows need only two fields. Don't normalize every saved
+  // template (including its decorations) just to read the active subtitle.
+  function cardSummary(id,choice){
+    const record=state.cards[id]||{},design=resolveCardDesign(record.design)===record.design?record.design:'auto';
+    const resolved=resolveCardDesign(choice??design),profiles=record.styleProfiles;
+    const style=profiles && typeof profiles==='object' && !Array.isArray(profiles)
+      ? profiles[resolved] : resolved===resolveCardDesign(design)?record:null;
+    return {style,resolved,design:choice??design,subtitle:String(style?.subtitle||'').slice(0,72),
+      tags:Array.isArray(record.tags)?record.tags.filter(x=>typeof x==='string').slice(0,18):[]};
+  }
   const cardsOf = (id,choice) => {
-    const record=state.cards[id] || {},design=['store','catalog','hybrid','editorial','gamebox','lune','afterdark'].includes(record.design)?record.design:'auto';
-    const profiles=cardStyleProfilesOf(record),resolved=resolveCardDesign(choice??design);
-    return {...normalizeCardStyle(profiles[resolved]||{},resolved),tags:Array.isArray(record.tags)?record.tags.filter(x=>typeof x==='string').slice(0,18):[],design:choice??design};
+    const {style,resolved,tags,design}=cardSummary(id,choice);
+    return {...normalizeCardStyle(style,resolved),tags,design};
   };
   const cardMaterialStyle = cfg => {
     const a=cfg.gradientColors||['#E7B6CB','#B8D1E9','#CDB5E9'];
@@ -505,10 +515,11 @@ export default async function mount(nativeApi) {
   const labelFor = id => id === '' ? '未分类' : shelf(id)?.name || '未分类';
   const countIn = id => ids.filter(x => belong(x) === id).length;
   function visibleIds(){
+    const live=new Set(ids);
     return state.order.filter(id=>{
-      if(!ids.includes(id) || (activeFolder!=='*' && belong(id)!==activeFolder))return false;
+      if(!live.has(id) || (activeFolder!=='*' && belong(id)!==activeFolder))return false;
       if(!tagFilter && !search)return true;
-      const card=cardsOf(id);
+      const card=cardSummary(id);
       if(tagFilter && !card.tags.includes(tagFilter))return false;
       if(!search)return true;
       const persona=getData(id);
@@ -524,17 +535,47 @@ export default async function mount(nativeApi) {
   function normalize() {
     // An empty initial UI list is not proof that saved personas were deleted.
     // Theme changes and imports may run before the first successful refresh.
-    if (!nativeListReady) return;
+    if (!nativeListReady) return false;
     const now = new Set(ids);
-    state.order = [...new Set(state.order.filter(id => now.has(id)))];
-    for (const id of ids) if (!state.order.includes(id)) state.order.push(id);
-    for (const id of Object.keys(state.members)) if (!now.has(id) || !shelfExists(state.members[id])) delete state.members[id];
-    for (const id of Object.keys(state.cards)) if (!now.has(id)) delete state.cards[id];
-    for (const id of Object.keys(state.cards))if(typeof normalizeStoredCardRecord==='function')state.cards[id]=normalizeStoredCardRecord(state.cards[id]);
-    for (const id of Object.keys(state.avatarRevisions)) if (!now.has(id)) delete state.avatarRevisions[id];
-    flipped = new Set([...flipped].filter(id=>now.has(id)));
-    selected = new Set([...selected].filter(id => now.has(id)));
-    if (activeFolder !== '*' && activeFolder !== '' && !shelfExists(activeFolder)) activeFolder = '*';
+    const order = new Set();
+    for (const id of state.order) if (now.has(id)) order.add(id);
+    let changed = order.size !== state.order.length || order.size !== now.size;
+    if (changed) {
+      for (const id of now) order.add(id);
+      state.order = [...order];
+    }
+    const folders = new Set(state.folders.map(folder => folder.id));
+    for (const id of Object.keys(state.members)) {
+      if (now.has(id) && folders.has(state.members[id])) continue;
+      delete state.members[id];
+      changed = true;
+    }
+    for (const id of Object.keys(state.avatarRevisions)) {
+      if (now.has(id)) continue;
+      delete state.avatarRevisions[id];
+      changed = true;
+    }
+    // Edits and imports replace card records. Only reuse normalized outputs
+    // while their theme matches, since auto cards follow the active theme.
+    const cardThemes = normalize.cardThemes ||= new WeakMap();
+    for (const id of Object.keys(state.cards)) {
+      if (!now.has(id)) {
+        delete state.cards[id];
+        changed = true;
+        continue;
+      }
+      const card = state.cards[id];
+      if (cardThemes.has(card) && cardThemes.get(card) === state.theme) continue;
+      if (typeof normalizeStoredCardRecord !== 'function') continue;
+      const normalized = normalizeStoredCardRecord(card);
+      if (!changed && JSON.stringify(card) !== JSON.stringify(normalized)) changed = true;
+      state.cards[id] = normalized;
+      cardThemes.set(normalized, state.theme);
+    }
+    for (const id of flipped) if (!now.has(id)) flipped.delete(id);
+    for (const id of selected) if (!now.has(id)) selected.delete(id);
+    if (activeFolder !== '*' && activeFolder !== '' && !folders.has(activeFolder)) activeFolder = '*';
+    return changed;
   }
   async function refresh(silent = true, {redraw=true,allowBusy=false} = {}) {
     if (disposed || (busy && !allowBusy)) return;
@@ -542,21 +583,20 @@ export default async function mount(nativeApi) {
     if(fetching){refreshAgain=true;return;}
     fetching = true;
     try {
-      const firstList = !nativeListReady, previous = ids.join('\u0001');
+      const firstList = !nativeListReady, previous = ids;
       const beforeNative=previousNativeSignature;
       const vals = await fetchNativePersonaIds();
       // A request started before an edit/delete must not restore its old list.
       if(disposed || (busy && !allowBusy) || generation!==refreshGeneration)return;
-      const beforeArchive=JSON.stringify([state.order,state.members,state.cards,state.avatarRevisions]);
       ids = vals;
       nativeListReady = true;
-      normalize();
-      if(beforeArchive!==JSON.stringify([state.order,state.members,state.cards,state.avatarRevisions]))save();
+      if(normalize())save();
       const currentNative=nativeListSignature(beforeNative);
       previousNativeSignature=currentNative;
       // No-op refresh must not reconstruct dozens of loaded image cards.
       // A manual refresh can still force a redraw after native-name edits.
-      if (redraw && open && (firstList || previous !== ids.join('\u0001') || beforeNative!==currentNative || !silent)) render();
+      if (redraw && open && (firstList || !silent || beforeNative!==currentNative ||
+        previous.length!==ids.length || previous.some((id,i)=>id!==ids[i]))) render();
       if (!silent) {retryGalleryImages();notify('列表已刷新', 'success');}
     } catch (err) { console.warn('[人设档案] 刷新失败', err); if (!silent) notify('刷新失败，已保留现有资料：'+String(err?.message||err), 'warning'); }
     finally { fetching = false;if(refreshAgain){refreshAgain=false;void refresh();} }
@@ -1097,9 +1137,9 @@ export default async function mount(nativeApi) {
       card.querySelector('.pa-list-main[aria-pressed]')?.setAttribute('aria-pressed',String(active));
     });
   }
-  // Compare the generated source, not live innerHTML: signature fitting changes
-  // SVG viewBoxes after rendering, while unchanged image/card nodes can stay put.
-  const renderedGalleryMarkup=new WeakMap();
+  // Keep the inputs, not a second copy of each card's SVG. Edits and imports
+  // replace card records. Live DOM (fitted lettering, focus, flips) stays intact.
+  const galleryRecords=new WeakMap();
   const renderedSectionMarkup=new WeakMap();
   // Keep stable photo/frame elements mounted when only text, badges or styles
   // change. In particular, inserting a current/selection badge must not shift
@@ -1145,27 +1185,95 @@ export default async function mount(nativeApi) {
     const template=D.createElement('template');template.innerHTML=html;
     patchRenderedChildren(node,template.content);renderedSectionMarkup.set(node,html);
   }
+  let galleryObserver;
+  function galleryEntries(rows,current){
+    const numbers=new Map(state.order.map((id,index)=>[id,index+1]));
+    const fonts=state.fonts.map(font=>font.id).join('|');
+    return rows.map((id,index)=>{
+      const persona=getData(id),img=fileAvatar(id),folderName=labelFor(belong(id)),number=numbers.get(id);
+      const inputs=[state.cards[id],state.theme,fonts,number,ids.length,folderName,img,
+        persona?.name,persona?.title,persona?.description,current===id,manage,selected.has(id),
+        manage && index===0,manage && index===rows.length-1];
+      return {id,index,total:rows.length,number,folderName,img,persona,inputs};
+    });
+  }
+  function galleryCardHtml(entry,pending){
+    const {id,index,total}=entry;
+    if(pending){
+      const name=entry.persona?.name||nameOf(id),design=resolveCardDesign(state.cards[id]?.design);
+      // Use the real stage and buttons to reserve space and support tabbing
+      // straight to an off-screen card before the observer has fired.
+      return `<article class="mm-item pm-carditem ${selected.has(id)?'mm-picked':''}" data-persona="${$escape(id)}" data-design="${design}" data-pa-pending role="listitem" draggable="${!manage}">
+        <div class="pm-card-stage"><div class="pm-card-turn"><button type="button" class="pm-face pm-front" data-flip="${$escape(id)}" aria-label="翻到 ${$escape(name)} 的资料背面"></button></div></div>
+        ${cardControlsMarkup(id,name,index,total)}
+      </article>`;
+    }
+    return cardMarkup(id,index,total,null,flipped.has(id)?'':'front',entry);
+  }
+  function finishGalleryCard(card){
+    fitSignatureLettering(card);
+    if(card.dataset.design==='lune')fitLuneNotes(card);
+    if(card.dataset.design==='afterdark')queueAfterDarkCard(card);
+  }
+  function loadGalleryCard(card){
+    const entry=galleryRecords.get(card);
+    if(disposed || !entry?.inputs || !card.isConnected || !card.hasAttribute('data-pa-pending'))return;
+    galleryObserver?.unobserve(card);
+    const template=D.createElement('template');
+    template.innerHTML=galleryCardHtml(entry,false);
+    patchRenderedNode(card,template.content.firstElementChild);
+    finishGalleryCard(card);
+  }
+  function observeGalleryCard(card){
+    galleryObserver ||= new W.IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries)if(isIntersecting)loadGalleryCard(target);
+    },{rootMargin:'400px 0px',scrollMargin:'400px 0px'});
+    galleryObserver.observe(card);
+  }
+  function forgetGalleryCard(card){
+    galleryObserver?.unobserve(card);
+    afterDarkObserver?.unobserve(card);
+    galleryRecords.delete(card);
+  }
+  function ensureGalleryBack(turn,id){
+    if(turn.querySelector('.pm-back'))return;
+    const template=D.createElement('template');
+    template.innerHTML=cardMarkup(id,0,1,null,'back');
+    const rear=template.content.querySelector('.pm-back');
+    turn.append(rear);
+    if(rear.classList.contains('pa-lune-back'))fitLuneNotes(rear);
+  }
   function reconcileGalleryCards(grid,cards,emptyHtml){
     if(!grid)return [];
     if(!cards.length){
+      for(const card of grid.children)forgetGalleryCard(card);
       if(grid.children.length!==1 || !grid.firstElementChild.matches('.mm-empty') || renderedSectionMarkup.get(grid)!==emptyHtml){grid.innerHTML=emptyHtml;renderedSectionMarkup.set(grid,emptyHtml);}
       return [];
     }
     const wanted=new Set(cards.map(entry=>entry.id)),existing=new Map(),created=[];
     for(const card of [...grid.children]){
       const id=card.dataset.persona;
-      if(wanted.has(id) && card.matches('.mm-item[data-persona]') && !existing.has(id))existing.set(id,card);
-      else card.remove();
+      if(wanted.has(id) && card.matches('.pm-carditem,.pa-listitem') && !existing.has(id))existing.set(id,card);
+      else {forgetGalleryCard(card);card.remove();}
     }
     for(const [index,entry] of cards.entries()){
-      let card=existing.get(entry.id);existing.delete(entry.id);
-      if(!card || renderedGalleryMarkup.get(card)!==entry.html){
-        const template=D.createElement('template');template.innerHTML=entry.html;
-        const next=template.content.firstElementChild;if(!next){card?.remove();continue;}
+      let card=existing.get(entry.id);
+      const previous=galleryRecords.get(card);
+      const alreadyLoaded=previous?.inputs && !card.hasAttribute('data-pa-pending');
+      const pending=!!(entry.inputs && index>=6 && W.IntersectionObserver && !alreadyLoaded);
+      const unchanged=entry.inputs ? previous?.inputs && entry.inputs.every((v,i)=>v===previous.inputs[i]) &&
+        pending===card.hasAttribute('data-pa-pending') : previous?.html===entry.html;
+      if(!unchanged){
+        const template=D.createElement('template');
+        template.innerHTML=entry.html??galleryCardHtml(entry,pending);
+        const next=template.content.firstElementChild;
+        if(card)forgetGalleryCard(card);
+        if(!next){card?.remove();continue;}
         if(card && renderedNodeKey(card)===renderedNodeKey(next))patchRenderedNode(card,next);
         else {card?.remove();card=next;}
-        renderedGalleryMarkup.set(card,entry.html);created.push(card);
+        if(pending)observeGalleryCard(card);else created.push(card);
       }
+      galleryRecords.set(card,entry);
       const at=grid.children[index]||null;
       if(at!==card){
         if(card.parentNode===grid && grid.moveBefore)grid.moveBefore(card,at);
@@ -1180,6 +1288,7 @@ export default async function mount(nativeApi) {
     root.dataset.theme = state.theme; modal.dataset.theme = state.theme;
     el('#mm-theme').value = state.theme;
     root.classList.toggle('pm-shell-on',state.shell);root.classList.toggle('pm-foil-on',state.foil);root.dataset.foilStrength=state.foilStrength;
+    root.classList.toggle('pm-lite-on',state.lite);
     // Keep the CURRENT persona prominent, independent from folder/tag filters.
     // Query native settings each render, never infer it from order or favorites.
     const currentlyUsing=String(currentPersonaId()||'');
@@ -1210,8 +1319,6 @@ export default async function mount(nativeApi) {
     const filterArea=el('#pm-tag-current');
     filterArea.hidden=!tagFilter;
     filterArea.innerHTML=tagFilter?`正在筛选标签 <b>#${$escape(tagFilter)}</b> <button type="button" data-act="clear-tag">清除筛选 ×</button>`:'';
-    const rows = visibleIds();
-    el('#mm-count').textContent = `${rows.length} 件`;
     el('#mm-folder-actions').hidden = !shelfExists(activeFolder);
     el('#mm-actions').hidden = !manage;
     el('#mm-selected').textContent = `已选 ${selected.size} 个`;
@@ -1224,20 +1331,24 @@ export default async function mount(nativeApi) {
     el('#mm-grid').classList.toggle('mm-list',listView);
     el('#pa-card-hint').hidden=listView||manage;
     root.querySelectorAll('[data-gallery-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.galleryView===state.view)));
+    renderGalleryResults(currentlyUsing);
+    if(modalMode==='current-chooser')renderCurrentChooser();
+  }
+  function renderGalleryResults(currentlyUsing=String(currentPersonaId()||'')){
+    if(disposed || !open)return;
+    const rows=visibleIds(),listView=state.view==='list';
+    el('#mm-count').textContent = `${rows.length} 件`;
     el('#pa-search-clear').hidden=!el('#mm-search').value;
     const emptyMessage=!nativeListReady?'等待读取酒馆人设，可点「刷新列表」重试。':search?'没有找到匹配的人设。':tagFilter?'这个标签还没有对应的人设。':shelfExists(activeFolder)?'这里还没有小卡，点击「挑选加入」即可收纳人设。':'没有符合条件的人设。';
     const emptyHtml=`<div class="mm-empty">${emptyMessage}${search?' <button type="button" class="mm-minibtn" data-act="clear-search">清除搜索</button>':''}</div>`;
-    const markup=listView?personaListRowMarkup:cardMarkup;
-    const created=reconcileGalleryCards(el('#mm-grid'),rows.map((id,index)=>({id,html:markup(id,index,rows.length)})),emptyHtml);
-    if(modalMode==='current-chooser')renderCurrentChooser();
+    const entries=listView?rows.map(id=>({id,html:personaListRowMarkup(id)})):galleryEntries(rows,currentlyUsing);
+    const created=reconcileGalleryCards(el('#mm-grid'),entries,emptyHtml);
     if(listView)return;
-    for(const card of created)fitSignatureLettering(card);
-    for(const card of created)if(card.dataset.design==='lune')fitLuneNotes(card);
-    for(const card of created)if(card.dataset.design==='afterdark')queueAfterDarkCard(card);
+    for(const card of created)finishGalleryCard(card);
   }
   function personaListRowMarkup(id){
     const persona=getData(id),name=String(persona?.name||nameOf(id));
-    const cfg=cardsOf(id),title=String(persona?.title||'').trim()||cfg.subtitle.trim();
+    const cfg=cardSummary(id),title=String(persona?.title||'').trim()||cfg.subtitle.trim();
     const meta=[labelFor(belong(id)),...cfg.tags.slice(0,2).map(tag=>'#'+tag)].join(' · ');
     const key=$escape(id),selectedRow=selected.has(id),current=id===String(currentPersonaId()||'');
     return `<article class="pa-listitem mm-item${selectedRow?' mm-picked':''}" data-persona="${key}" role="listitem">
@@ -1253,13 +1364,13 @@ export default async function mount(nativeApi) {
       ${manage?'':`<button type="button" class="pa-list-menu" data-card-menu="${key}" aria-label="${$escape(name)}的更多操作" title="更多操作">⋯</button>`}
     </article>`;
   }
-  function cardMarkup(id,index=0,total=1,override=null,previewSide=''){
+  function cardMarkup(id,index=0,total=1,override=null,previewSide='',gallery=null){
       const currentlyUsing=String(currentPersonaId()||'');
       const draft=override?.previewPersona;
-      const cfg=override||cardsOf(id), checked=selected.has(id), img=draft?.avatar||fileAvatar(id), isFlipped=override?previewSide==='back':flipped.has(id), cardDesign=cfg.design==='auto'?state.theme:cfg.design;
-      const num=String(state.order.indexOf(id)+1).padStart(2,'0');
-      const persona=draft||getData(id), personaName=String(persona?.name || ctx()?.powerUserSettings?.personas?.[id] || '未命名人设');
-      const folderName=labelFor(draft?.folder??belong(id));
+      const cfg=override||cardsOf(id), checked=selected.has(id), img=draft?.avatar||gallery?.img||fileAvatar(id), isFlipped=override?previewSide==='back':flipped.has(id), cardDesign=cfg.design==='auto'?state.theme:cfg.design;
+      const num=String(gallery?.number??state.order.indexOf(id)+1).padStart(2,'0');
+      const persona=draft||gallery?.persona||getData(id), personaName=String(persona?.name || ctx()?.powerUserSettings?.personas?.[id] || '未命名人设');
+      const folderName=gallery?.folderName??labelFor(draft?.folder??belong(id));
       const title=cfg.subtitle || persona?.title || '';
       const display=title || 'a little note';
       const back=previewSide==='front'?'':cardBackMarkup({id,cardDesign,personaName,display:cardDesign==='gamebox'?title:display,num,img,tags:cfg.tags,
@@ -1291,10 +1402,14 @@ export default async function mount(nativeApi) {
             ${back}
           </div>
         </div>
-        ${!manage?`<button type="button" class="pm-card-more" data-card-menu="${$escape(id)}" aria-label="${$escape(personaName)}：打开资料、移动及选用菜单" title="更多操作">⋯</button>`:''}
-        ${id===currentlyUsing?'<span class="pa-current-mark"><span aria-hidden="true">●</span> 使用中</span>':''}
-        ${manage?`<div class="mm-orderbar"><button type="button" data-up="${$escape(id)}" ${index===0?'disabled':''}>↑</button><button type="button" data-down="${$escape(id)}" ${index===total-1?'disabled':''}>↓</button></div><label class="mm-selectflag"><input type="checkbox" data-check="${$escape(id)}" ${checked?'checked':''}>选择</label>`:''}
+        ${cardControlsMarkup(id,personaName,index,total,currentlyUsing)}
       </article>`;
+  }
+  function cardControlsMarkup(id,personaName,index,total,currentlyUsing=String(currentPersonaId()||'')){
+      const checked=selected.has(id);
+      return `${!manage?`<button type="button" class="pm-card-more" data-card-menu="${$escape(id)}" aria-label="${$escape(personaName)}：打开资料、移动及选用菜单" title="更多操作">⋯</button>`:''}
+        ${id===currentlyUsing?'<span class="pa-current-mark"><span aria-hidden="true">●</span> 使用中</span>':''}
+        ${manage?`<div class="mm-orderbar"><button type="button" data-up="${$escape(id)}" ${index===0?'disabled':''}>↑</button><button type="button" data-down="${$escape(id)}" ${index===total-1?'disabled':''}>↓</button></div><label class="mm-selectflag"><input type="checkbox" data-check="${$escape(id)}" ${checked?'checked':''}>选择</label>`:''}`;
   }
   function cardBackMarkup({id,cardDesign,personaName,display,num,img,tags,shelf,blurb,isFlipped,preview=false,art='',printText}){
     const tagPrefix=cardDesign==='gamebox'||cardDesign==='afterdark'?'':'# ';
@@ -1888,6 +2003,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   }
   function toggle() {
     if(!modal.hidden)closeModal(true);
+    const firstOpen = open === null;
     open = !open;
     el('#mm-shop').hidden = !open;
     el('[data-act="toggle"]').setAttribute('aria-expanded', String(open));
@@ -1903,8 +2019,10 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       if(pager)pager.style.display=open?'none':pagerBefore;
       if(open) notify('未找到完整原生人设管理区域；已保留原生设置作为备用。','warning');
     }
-    if (open) { render(); if(!fetching)void refresh(); }
+    if (open) { lastCurrentStatus=currentPersonaStatus(); render(); }
     else syncOrganizeDock();
+    // Mount already requested the first list, including when fonts are still loading.
+    updateGalleryPolling(firstOpen);
   }
   const header = (text, content, foot, navigation='') => `<div class="mm-window" role="region" aria-modal="false" aria-label="${$escape(text)}"><div class="mm-modalhead"><h3>${$escape(text)}</h3>${['编辑人设','新建人设'].includes(text)?'<button type="button" class="pa-editor-expand" data-modal="toggle-editor-size" aria-label="展开到大窗口" aria-pressed="false">⛶ 展开</button>':''}<button type="button" class="mm-x" data-modal="close" aria-label="关闭">×</button></div>${navigation}<div class="mm-modalbody">${content}</div><div class="mm-modalfoot">${foot}</div></div>`;
   function showModal(mode, html) {
@@ -1999,7 +2117,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     if(term){
       const words=term.split(/\s+/);
       const matches=people.filter(({id,name,title,folder})=>{
-        const searchable=[name,title,folder,...cardsOf(id).tags,id].join(' ').toLocaleLowerCase();
+        const searchable=[name,title,folder,...cardSummary(id).tags,id].join(' ').toLocaleLowerCase();
         return words.every(word=>searchable.includes(word));
       });
       html=matches.map(row).join('')||'<p class="mm-muted pa-switch-empty">没有找到匹配的人设</p>';
@@ -2039,7 +2157,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     if(!sourceId){slots.forEach(slot=>{slot.innerHTML='<span class="pm-live-empty">添加人设后即可预览</span>';});return;}
     for(const slot of slots){
       const design=slot.dataset.liveTheme,template=D.createElement('template');
-      template.innerHTML=cardMarkup(sourceId,0,ids.length,{...cardsOf(sourceId,design),design});
+      template.innerHTML=cardMarkup(sourceId,0,ids.length,{...cardsOf(sourceId,design),design},'front');
       const actual=template.content.firstElementChild,realFront=actual?.querySelector('.pm-front');
       if(!realFront)continue;
       const card=D.createElement('span');card.className='mm-item pm-carditem pa-preview-card';
@@ -2067,7 +2185,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     const effect=(key,label)=>`<button type="button" class="pm-effect-choice" data-card-effect="${key}" aria-pressed="${String(!!state[key])}"><span>${label}</span><span class="pm-effect-switch" aria-hidden="true"></span></button>`;
     const themes=[['cream','原版 · v1.23','最早脚本的渐变与层次'],['rose','莓果奶油','奶白 / 莓红 / 浅杏'],['blue','海盐来信','信纸 / 靛蓝 / 黄铜'],['mint','森林茶室','亚麻 / 森绿 / 茶金'],['lilac','紫藤手札','淡紫 / 梅子 / 青瓷'],['peach','杏桃汽水','蜜桃 / 柑橘 / 湖绿'],['night','午夜星图','墨蓝 / 鸢尾 / 浅珊瑚'],['ink','墨绿剧院','深绿 / 古金 / 雾玫瑰'],['custom','自定义配色','背景 / 文字 / 双强调色'],['system','跟随系统','设备深浅模式 · 当前'+(colorScheme?.matches?'深色':'浅色')]];
     const themeHtml=themes.map(([id,label,description])=>`<button type="button" class="pa-ui-choice" data-ui-theme="${id}" aria-pressed="${state.uiTheme===id}"><span class="pa-ui-sample" aria-hidden="true"><i></i><i></i><i></i></span><span><b>${label}</b><small>${description}</small></span><span class="pa-ui-check" aria-hidden="true">✓</span></button>`).join('');
-    showModal('card-settings',header('卡面设置',`<div class="pm-settings-subtitle">界面配色 / PALETTE</div><div class="pa-ui-themes">${themeHtml}</div>${customUiFields()}<button type="button" class="pa-font-entry mm-btn" data-modal="font-library">Aa 我的字体库 <span>${state.fonts.length} 款已导入 ›</span></button><div class="pm-settings-subtitle">收藏卡款式 / COLLECTION</div><p class="pm-theme-info">选择默认款式，也可以在每张小卡的编辑页独立指定。</p><div class="pm-theme-options" role="radiogroup" aria-label="全局卡面样式">${optionHtml}</div><div class="pm-settings-subtitle">装饰效果 / EFFECTS</div><div class="pm-card-effects">${effect('shell','透明收藏壳')}${effect('foil','彩虹镭射')}<div class="pm-foil-levels"><span>镭射强度</span><button type="button" data-foil-level="soft" aria-pressed="${state.foilStrength==='soft'}">柔和</button><button type="button" data-foil-level="vivid" aria-pressed="${state.foilStrength==='vivid'}">明显</button></div></div><p class="mm-muted">在单卡「资料与编辑」中可调整取景、文字排版和独立配色。</p>`,`<button type="button" class="mm-btn mm-primary" data-modal="close">完成</button>`));
+    showModal('card-settings',header('卡面设置',`<div class="pm-settings-subtitle">界面配色 / PALETTE</div><div class="pa-ui-themes">${themeHtml}</div>${customUiFields()}<button type="button" class="pa-font-entry mm-btn" data-modal="font-library">Aa 我的字体库 <span>${state.fonts.length} 款已导入 ›</span></button><div class="pm-settings-subtitle">收藏卡款式 / COLLECTION</div><p class="pm-theme-info">选择默认款式，也可以在每张小卡的编辑页独立指定。</p><div class="pm-theme-options" role="radiogroup" aria-label="全局卡面样式">${optionHtml}</div><div class="pm-settings-subtitle">装饰效果 / EFFECTS</div><div class="pm-card-effects">${effect('shell','透明收藏壳')}${effect('foil','彩虹镭射')}<div class="pm-foil-levels"><span>镭射强度</span><button type="button" data-foil-level="soft" aria-pressed="${state.foilStrength==='soft'}">柔和</button><button type="button" data-foil-level="vivid" aria-pressed="${state.foilStrength==='vivid'}">明显</button></div>${effect('lite','轻量模式 · 关闭收藏卡动效')}</div><p class="mm-muted">在单卡「资料与编辑」中可调整取景、文字排版和独立配色。</p>`,`<button type="button" class="mm-btn mm-primary" data-modal="close">完成</button>`));
     fillLiveThemePreviews();
   }
   function cleanupFile() { if (modalFileUrl) URL.revokeObjectURL(modalFileUrl); modalFileUrl = null; modalFile = null; }
@@ -3167,7 +3285,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     let preview=holder.querySelector('.pa-preview-card');
     if(!preview){
       let source=[...root.querySelectorAll('#mm-grid .pm-carditem')].find(x=>x.dataset.persona===modalIds[0]);
-      if(!source && ids.includes(modalIds[0])){const template=D.createElement('template');template.innerHTML=cardMarkup(modalIds[0]);source=template.content.firstElementChild;}
+      if((!source || source.hasAttribute('data-pa-pending')) && ids.includes(modalIds[0])){const template=D.createElement('template');template.innerHTML=cardMarkup(modalIds[0],0,1,null,'front');source=template.content.firstElementChild;}
       const face=source?.querySelector('.pm-front');
       if(!face){holder.innerHTML='<span class="mm-muted">保存后即可在小卡列表查看效果</span>';return;}
       preview=D.createElement('div');preview.className='pm-carditem pa-preview-card';
@@ -3828,7 +3946,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
 
   // Mouse highlights stay interactive; touch scrolling keeps the foil static.
   const moveFoil = e => {
-    if(!state.foil || manage || e.pointerType==='touch')return;
+    if(!state.foil || state.lite || manage || e.pointerType==='touch')return;
     const stage=e.target.closest?.('.pm-card-stage');
     if(!stage || !root.contains(stage) || stage.querySelector('.pm-is-flipped'))return;
     const r=stage.getBoundingClientRect();
@@ -3847,6 +3965,10 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   root.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){const stage=e.target.closest?.('.pm-card-stage');if(stage)W.setTimeout(()=>stage.classList.remove('pm-foil-active'),680);}}, {passive:true});
   root.addEventListener('pointercancel',e=>{const stage=e.target.closest?.('.pm-card-stage');if(stage)stage.classList.remove('pm-foil-active');},{passive:true});
 
+  root.addEventListener('focusin',e=>{
+    const card=e.target.closest('#mm-grid [data-pa-pending]');
+    if(card)loadGalleryCard(card);
+  });
   root.addEventListener('click',async e=>{
     const b=e.target.closest('button') || e.target.closest('.pm-back[data-flip]') || e.target.closest('#mm-grid .pm-carditem[data-design="gamebox"]');
     if (!b || !root.contains(b)) return;
@@ -3865,8 +3987,11 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     const flipId=b.dataset.flip??(b.dataset.design==='gamebox'?b.dataset.persona:undefined);
     if(flipId!==undefined){
       const id=flipId;if(manage){selected.has(id)?selected.delete(id):selected.add(id);updateSelectionUI();return;}
+      const card=b.closest('.pm-carditem');
+      if(card?.hasAttribute('data-pa-pending'))loadGalleryCard(card);
+      const turn=card?.querySelector('.pm-card-turn');
+      if(turn && !flipped.has(id))ensureGalleryBack(turn,id);
       flipped.has(id)?flipped.delete(id):flipped.add(id);
-      const turn=b.closest('.pm-carditem')?.querySelector('.pm-card-turn');
       if(turn){
         const back=flipped.has(id),front=turn.querySelector('.pm-front'),rear=turn.querySelector('.pm-back'),moveFocus=turn.contains(D.activeElement);
         turn.classList.toggle('pm-is-flipped',back);
@@ -3899,7 +4024,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       case 'settings':showSettings();break;
       case 'clear-search':{
         const input=el('#mm-search');
-        search='';input.value='';render();input.focus({preventScroll:true});break;
+        search='';input.value='';renderGalleryResults();input.focus({preventScroll:true});break;
       }
       case 'clear-tag':tagFilter='';render();break;
       case 'shell':state.shell=!state.shell;save();render();break;
@@ -3925,7 +4050,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     if(event.target.id!=='mm-search' || event.isComposing)return;
     el('#pa-search-clear').hidden=!event.target.value;
     const query=event.target.value.trim().toLocaleLowerCase();
-    if(query!==search){search=query;render();}
+    if(query!==search){search=query;renderGalleryResults();}
   }
   root.addEventListener('change',e=>{
     if(e.target.id==='mm-theme'){state.theme=e.target.value;normalize();save();render();return;}
@@ -4018,8 +4143,9 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     if(b.dataset.cardEffect){
       if(modalMode!=='card-settings')return;
       const type=b.dataset.cardEffect;
-      if(type!=='shell' && type!=='foil')return;
-      state[type]=!state[type];save();root.classList.toggle('pm-'+type+'-on',state[type]);showCardSettings();return;
+      if(!['shell','foil','lite'].includes(type))return;
+      state[type]=!state[type];save();root.classList.toggle('pm-'+type+'-on',state[type]);
+      b.setAttribute('aria-pressed',String(state[type]));return;
     }
     if(b.dataset.bind){void bindAction(b.dataset.bind);return;}
     if(b.dataset.native){void nativeCommand(b.dataset.native);return;}
@@ -4446,16 +4572,16 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     else if(card && belong(from)===belong(card.dataset.persona))reorder(from,card.dataset.persona);
   });
   const observer=new W.MutationObserver(()=>{
-    if(!open || disposed || busy)return;
+    if(!open || disposed || busy || pollingPaused)return;
     W.clearTimeout(refreshTimer);refreshTimer=W.setTimeout(()=>{void refresh();},350);
   });
   observer.observe(list,{childList:true,subtree:true});
   const personaEvents=ctx()?.eventSource;
   const chatChangedEvent=ctx()?.eventTypes?.CHAT_CHANGED;
   const currentPersonaStatus=()=>JSON.stringify([currentPersonaId(),chatLockId(),defaultPersonaId()]);
-  let lastCurrentStatus=currentPersonaStatus();
+  let lastCurrentStatus=currentPersonaStatus(), pollingPaused=false;
   function syncCurrentPersona(){
-    if(!open||busy||disposed)return;
+    if(!open||busy||disposed||pollingPaused)return;
     const status=currentPersonaStatus();
     if(status!==lastCurrentStatus){lastCurrentStatus=status;render();}
   }
@@ -4466,12 +4592,37 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   if(chatChangedEvent)personaEvents?.on?.(chatChangedEvent,onNativeChatChanged);
   const personaEventNames=[...new Set(['PERSONA_DELETED','PERSONA_CREATED','PERSONA_UPDATED'].map(key=>ctx()?.eventTypes?.[key]).filter(Boolean))];
   const onNativePersonaChange=()=>{
-    if(disposed)return;
+    if(disposed || pollingPaused)return;
     W.clearTimeout(refreshTimer);refreshTimer=W.setTimeout(()=>{void refresh();},150);
   };
   for(const event of personaEventNames)personaEvents?.on?.(event,onNativePersonaChange);
-  const currentTicker=W.setInterval(syncCurrentPersona,3000);
-  const ticker=W.setInterval(()=>{if(open && !busy && (modal.hidden || modalMode==='current-chooser'))void refresh();},20000);
+  // The archive can stay expanded while the host drawer is closed. Watch the
+  // parent document and the entire archive, not a header that scrolls away.
+  let drawerInView=true, currentTicker=null, ticker=null;
+  const drawerObserver=W.IntersectionObserver ? new W.IntersectionObserver(entries=>{
+    drawerInView=entries[entries.length-1].isIntersecting;
+    updateGalleryPolling();
+  }) : null;
+  const drawerHasLayout=()=>drawerObserver !== null || root.getClientRects?.().length !== 0;
+  function pollPersonaList(){
+    if(!pollingPaused && !busy && !fetching && (modal.hidden || modalMode==='current-chooser') && drawerHasLayout())void refresh();
+  }
+  function updateGalleryPolling(firstOpen=false){
+    pollingPaused=disposed || !open || !drawerInView || D.visibilityState==='hidden';
+    if(pollingPaused){
+      W.clearTimeout(refreshTimer);
+      W.clearInterval(ticker);W.clearInterval(currentTicker);
+      ticker=currentTicker=null;
+      return;
+    }
+    if(ticker!==null)return;
+    currentTicker=W.setInterval(()=>{if(drawerHasLayout())syncCurrentPersona();},3000);
+    ticker=W.setInterval(pollPersonaList,20000);
+    if(!firstOpen){syncCurrentPersona();pollPersonaList();}
+  }
+  const onGalleryVisibilityChange=()=>updateGalleryPolling();
+  D.addEventListener('visibilitychange',onGalleryVisibilityChange);
+  drawerObserver?.observe(root);
   const onLeave=event=>{if(!event.persisted)destroy();};
   window.addEventListener('pagehide',onLeave);
   function destroy(){
@@ -4479,8 +4630,10 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     resetEditorSheetPosition();
     editorPreviewObserver?.disconnect();editorPreviewObserver=null;
     activeConfirmation?.cancel();
+    galleryObserver?.disconnect();
     afterDarkObserver?.disconnect();
-    W.clearTimeout(refreshTimer);W.clearInterval(ticker);W.clearInterval(currentTicker);observer.disconnect();
+    updateGalleryPolling();observer.disconnect();drawerObserver?.disconnect();
+    D.removeEventListener('visibilitychange',onGalleryVisibilityChange);
     for(const event of personaEventNames)personaEvents?.removeListener?.(event,onNativePersonaChange);
     if(chatChangedEvent)personaEvents?.removeListener?.(chatChangedEvent,onNativeChatChanged);
     if(sheetRaf)(D.defaultView||W).cancelAnimationFrame(sheetRaf);
@@ -4505,5 +4658,5 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   if(disposed)return;
   void restoreLocalFonts();
   if(open===null)toggle();
-  console.log('[人设档案] Persona Archive v1.48.3 扩展已载入');
+  console.log('[人设档案] Persona Archive v1.49.0 扩展已载入');
 }
