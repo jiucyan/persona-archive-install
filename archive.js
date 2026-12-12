@@ -89,7 +89,14 @@ export default async function mount(nativeApi) {
     const icon=D.createElement('span');icon.className='pa-notice-icon';icon.textContent=glyph;
     const text=D.createElement('span');text.className='pa-notice-text';text.textContent=String(msg).slice(0,220);
     archiveNotice.append(icon,text);archiveNotice.dataset.show='1';
-    archiveNoticeTimer=W.setTimeout(()=>{if(archiveNotice)archiveNotice.dataset.show='0';},3600);
+    if(modal.dataset.editorDetached==='1' && !activeConfirmation && !archiveNotice.hasAttribute('popover')){
+      archiveNotice.setAttribute('popover','manual');
+      try{archiveNotice.showPopover();}catch{archiveNotice.removeAttribute('popover');}
+    }
+    archiveNoticeTimer=W.setTimeout(()=>{
+      if(!archiveNotice)return;
+      archiveNotice.dataset.show='0';archiveNotice.removeAttribute('popover');
+    },3600);
   }
   if (W.__qlPersonaFolderManager?.destroy) W.__qlPersonaFolderManager.destroy();
   let list, pager;
@@ -914,10 +921,12 @@ export default async function mount(nativeApi) {
   // The bottom sheet stays within the visible persona drawer even when the drawer
   // is transformed by a theme, or lives inside a scrolling/embedded assistant UI.
   let sheetRaf = 0;
+  let editorSheetDrag=null,editorSheetPosition=null;
   function sheetVisibleBounds(){
     const view=D.defaultView||W, vv=view.visualViewport;
     const left=vv?.offsetLeft||0, top=vv?.offsetTop||0;
     const bounds={left,top,right:left+(vv?.width||D.documentElement.clientWidth||view.innerWidth||390),bottom:top+(vv?.height||view.innerHeight||D.documentElement.clientHeight||800)};
+    if(modal.dataset.editorDetached==='1')return bounds;
     // Theme drawers often clip a fixed descendant below the chat toolbar.
     // Intersect their visible padding boxes instead of positioning below them.
     for(let node=root;node && node!==D.documentElement;node=node.parentElement){
@@ -943,7 +952,8 @@ export default async function mount(nativeApi) {
     const margin=enlarged?6:10;
     const availableWidth=Math.max(0,visible.right-visible.left-2*margin);
     const availableHeight=Math.max(0,visible.bottom-visible.top-2*margin);
-    const maxWidth=Math.max(1,Math.min(enlarged?780:430,host.width-2*margin,availableWidth));
+    const hostWidth=modal.dataset.editorDetached==='1'?availableWidth:host.width-2*margin;
+    const maxWidth=Math.max(1,Math.min(enlarged?780:430,hostWidth,availableWidth));
     const desiredLeft=Math.max(visible.left+margin,Math.min(visible.right-maxWidth-margin,host.right-maxWidth-margin));
     const panel=modal.querySelector('.mm-window');
     const heightLimit=enlarged?1020:modalMode==='card-menu'?460:modalMode==='archive-tools'?360:modalMode==='sort-workspace'?780:650;
@@ -959,8 +969,10 @@ export default async function mount(nativeApi) {
     const setStyle=(node,key,value,priority='')=>{
       if(node.style.getPropertyValue(key)!==value || node.style.getPropertyPriority(key)!==priority)node.style.setProperty(key,value,priority);
     };
-    setStyle(modal,'--pa-sheet-left',nextLeft);
-    setStyle(modal,'--pa-sheet-bottom',nextBottom);
+    if(modal.dataset.editorPositioned!=='1'){
+      setStyle(modal,'--pa-sheet-left',nextLeft);
+      setStyle(modal,'--pa-sheet-bottom',nextBottom);
+    }
     setStyle(modal,'--pa-sheet-available-height',maxHeight+'px');
     if(panel){
       setStyle(panel,'max-height',maxHeight+'px','important');
@@ -968,11 +980,91 @@ export default async function mount(nativeApi) {
       else if(panel.style.getPropertyValue('height'))panel.style.removeProperty('height');
     }
     setStyle(modal,'--pa-sheet-width',maxWidth+'px');
+    if(modal.dataset.editorPositioned==='1')placeDraggedEditor(visible,margin);
     if(modal.dataset.decorStudio==='1')resizeDecorationStudio();
+  }
+  function canDragDesktopEditor(){
+    return (D.defaultView||W).matchMedia?.('(any-pointer:fine)')?.matches??true;
+  }
+  function placeDraggedEditor(bounds,margin){
+    const rect=modal.getBoundingClientRect();
+    const clamp=(value,min,max)=>Math.round(Math.max(min,Math.min(value,max)));
+    const x=clamp(editorSheetPosition.x,bounds.left+margin,bounds.right-margin-rect.width);
+    const y=clamp(editorSheetPosition.y,bounds.top+margin,bounds.bottom-margin-rect.height);
+    editorSheetPosition={x,y};
+    if(modal.dataset.editorDetached==='1'){
+      modal.style.setProperty('--pa-sheet-left',x+'px');
+      modal.style.setProperty('--pa-editor-top',y+'px');
+    }else{
+      const computed=(D.defaultView||W).getComputedStyle(modal);
+      const left=(parseFloat(computed.left)||0)+x-rect.left;
+      const bottom=(parseFloat(computed.bottom)||0)+rect.top-y;
+      modal.style.setProperty('--pa-sheet-left',Math.round(left)+'px');
+      modal.style.setProperty('--pa-sheet-bottom',Math.round(bottom)+'px');
+    }
+  }
+  function detachDraggedEditor(){
+    if(typeof modal.showPopover!=='function' || typeof modal.hidePopover!=='function')return;
+    modal.setAttribute('popover','manual');
+    try{
+      modal.showPopover();
+      modal.dataset.editorDetached='1';
+    }catch{
+      modal.removeAttribute('popover');
+    }
+  }
+  function startEditorSheetDrag(event){
+    if(editorSheetDrag || busy || activeConfirmation || event.button!==0 || event.isPrimary===false ||
+      event.pointerType!=='mouse' || !['detail','persona-create'].includes(modalMode) || !canDragDesktopEditor())return;
+    const target=event.target,header=target.closest?.('.mm-modalhead');
+    if(!header || target.closest('button,a,input,select,textarea,[contenteditable],[role="button"]'))return;
+    const {left,top}=modal.getBoundingClientRect();
+    try{header.setPointerCapture(event.pointerId);}catch{return;}
+    editorSheetDrag={header,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left,top,moved:false};
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  function moveEditorSheetDrag(event){
+    const drag=editorSheetDrag;
+    if(!drag || drag.pointerId!==event.pointerId)return;
+    const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
+    if(!drag.moved && Math.hypot(dx,dy)<4)return;
+    event.preventDefault();
+    event.stopPropagation();
+    editorSheetPosition={x:drag.left+dx,y:drag.top+dy};
+    if(!drag.moved){
+      drag.moved=true;
+      modal.dataset.editorDragging='1';
+      if(modal.dataset.editorPositioned!=='1'){
+        modal.dataset.editorPositioned='1';
+        detachDraggedEditor();
+      }
+    }
+    placeDraggedEditor(sheetVisibleBounds(),modal.dataset.expanded==='1'?6:10);
+  }
+  function finishEditorSheetDrag(event){
+    const drag=editorSheetDrag;
+    if(!drag || (event && event.pointerId!==drag.pointerId))return;
+    editorSheetDrag=null;
+    delete modal.dataset.editorDragging;
+    if(drag.header.hasPointerCapture(drag.pointerId))drag.header.releasePointerCapture(drag.pointerId);
+  }
+  function resetEditorSheetPosition(){
+    finishEditorSheetDrag();
+    editorSheetPosition=null;
+    delete modal.dataset.editorPositioned;
+    if(modal.dataset.editorDetached==='1'){
+      delete modal.dataset.editorDetached;
+      modal.hidePopover();
+      modal.removeAttribute('popover');
+      modal.style.removeProperty('--pa-editor-top');
+    }
   }
   function scheduleSheetPosition(event){
     syncOrganizeDock();
     if(event?.type==='resize' && !modal.hidden && modalMode==='detail')syncDetailPageButtons();
+    if(event?.type==='resize' && editorSheetPosition && !canDragDesktopEditor())resetEditorSheetPosition();
+    if(event?.type==='toggle' && event.target===modal)return;
     // Tool scrolling must never move or refit the editing canvas. Some host
     // themes also scroll hidden ancestors when a preview receives focus.
     if(event?.type==='scroll' && event.target?.nodeType && modal.contains(event.target))return;
@@ -985,6 +1077,9 @@ export default async function mount(nativeApi) {
   (D.defaultView||W).visualViewport?.addEventListener('resize',scheduleSheetPosition,{passive:true});
   (D.defaultView||W).visualViewport?.addEventListener('scroll',scheduleSheetPosition,{passive:true});
   modal.addEventListener('toggle',scheduleSheetPosition,true);
+  modal.addEventListener('pointerdown',startEditorSheetDrag,true);
+  modal.addEventListener('pointermove',moveEditorSheetDrag,true);
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])modal.addEventListener(type,finishEditorSheetDrag,true);
   const el = q => root.querySelector(q), mdl = q => modal.querySelector(q);
 
   // Batch selection changes update only the handful of affected controls;
@@ -1811,9 +1906,10 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     if (open) { render(); if(!fetching)void refresh(); }
     else syncOrganizeDock();
   }
-  const header = (text, content, foot) => `<div class="mm-window" role="region" aria-modal="false" aria-label="${$escape(text)}"><div class="mm-modalhead"><h3>${$escape(text)}</h3>${['编辑人设','新建人设'].includes(text)?'<button type="button" class="pa-editor-expand" data-modal="toggle-editor-size" aria-label="展开到大窗口" aria-pressed="false">⛶ 展开</button>':''}<button type="button" class="mm-x" data-modal="close" aria-label="关闭">×</button></div><div class="mm-modalbody">${content}</div><div class="mm-modalfoot">${foot}</div></div>`;
+  const header = (text, content, foot, navigation='') => `<div class="mm-window" role="region" aria-modal="false" aria-label="${$escape(text)}"><div class="mm-modalhead"><h3>${$escape(text)}</h3>${['编辑人设','新建人设'].includes(text)?'<button type="button" class="pa-editor-expand" data-modal="toggle-editor-size" aria-label="展开到大窗口" aria-pressed="false">⛶ 展开</button>':''}<button type="button" class="mm-x" data-modal="close" aria-label="关闭">×</button></div>${navigation}<div class="mm-modalbody">${content}</div><div class="mm-modalfoot">${foot}</div></div>`;
   function showModal(mode, html) {
     if(disposed)return;
+    resetEditorSheetPosition();
     modal.dataset.preparing='1';
     if(typeof editorPreviewObserver!=='undefined'){editorPreviewObserver?.disconnect();editorPreviewObserver=null;}
     if(typeof decorationStudio!=='undefined' && decorationStudio)exitDecorationStudio(false);
@@ -1846,6 +1942,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       syncOrganizeDock();
       panel.focus({preventScroll:true});
     }catch(err){
+      resetEditorSheetPosition();
       modal.hidden=true;modal.dataset.open='0';modal.remove();modal.innerHTML='';modalMode='';
       delete modal.dataset.preparing;
       console.error('[人设档案] 设置窗口无法显示：',err);
@@ -2021,6 +2118,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     }
     // Hide once before teardown; a final close must not restore and refit the
     // ordinary editor behind the departing workbench.
+    resetEditorSheetPosition();
     modal.hidden=true;modal.dataset.open='0';
     if(sheetRaf){(D.defaultView||W).cancelAnimationFrame(sheetRaf);sheetRaf=0;}
     if(typeof decorationStudio!=='undefined' && decorationStudio)exitDecorationStudio(false);
@@ -2144,7 +2242,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     const v=nativeInfo(id);
     const books=lorebookSelectOptions(v.lorebook);
     const roleOpt=D.querySelector('#persona_depth_role')?.innerHTML || '<option value="0">system（系统）</option><option value="1">user（用户）</option><option value="2">assistant（助手）</option>';
-    return `<details class="pm-native-extra"><summary class="pm-editor-eyebrow">PERSONA PROMPT / 原生提示词注入</summary>
+    return `<details class="pm-native-extra"><summary class="pm-editor-eyebrow">提示词注入</summary>
       <label class="mm-label">描述注入位置<select class="mm-input" name="position">${[[0,'故事字符串 / 提示词管理器'],[2,'作者注释顶部'],[3,'作者注释底部'],[4,'聊天深度 @D'],[9,'不注入 / 禁用']].map(([n,t])=>`<option value="${n}" ${v.position===n?'selected':''}>${t}</option>`).join('')}</select></label>
       <div class="pm-depth-fields"><label class="mm-label">深度（仅 @D 生效）<input class="mm-input" type="number" min="0" max="999" name="depth" value="${v.depth}"></label>
       <label class="mm-label">身份（仅 @D 生效）<select class="mm-input" name="role">${roleOpt}</select></label></div>
@@ -2694,12 +2792,6 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     holder.querySelectorAll('[data-decoration-index]').forEach(node=>node.classList.toggle('pa-decor-selected',enabled && Number(node.dataset.decorationIndex)===selected));
     updateDecorationTransformControls();
   }
-  function installDecorationStudioEntries(){
-    const preview=mdl('[data-live-material]'),editor=mdl('.pa-decor-editor');if(!preview||!editor)return;
-    const entry=()=>{const b=D.createElement('button');b.type='button';b.className='pa-decor-studio-entry';b.dataset.decorStudioOpen='1';b.textContent='打开装饰工作台';return b;};
-    editor.hidden=true;
-    if(!mdl('[data-decor-studio-open]'))(mdl('[data-photo-drag-caption]')||preview).after(entry());
-  }
   function enterDecorationStudio(){
     if(modalMode!=='detail'||busy||decorationStudio)return;
     const form=mdl('#mm-detailform'),holder=mdl('[data-live-material]'),editor=mdl('.pa-decor-editor'),body=mdl('.mm-modalbody');if(!form||!holder||!editor||!body)return;
@@ -2837,12 +2929,15 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     const cfg=cardsOf(id);
     const options = [`<option value="">未分类</option>`, ...state.folders.map(x => `<option value="${$escape(x.id)}" ${belong(id)===x.id?'selected':''}>${$escape(x.name)}</option>`)].join('');
     modal.dataset.detailPage='info';
-    showModal('detail', header('编辑人设', `
+    const navigation=`
       <nav class="pa-editor-jumps" aria-label="编辑区域">
-        <button type="button" data-editor-jump="info" aria-controls="pa-detail-info">资料</button>
-        <button type="button" data-editor-jump="card" aria-controls="pa-detail-card">卡面</button>
-        <button type="button" data-editor-jump="decor">装饰工作台</button>
-      </nav>
+        <div class="pa-editor-segments">
+          <button type="button" data-editor-jump="info" aria-controls="pa-detail-info">资料</button>
+          <button type="button" data-editor-jump="card" aria-controls="pa-detail-card">卡面</button>
+        </div>
+        <button type="button" class="pa-editor-studio-shortcut" data-editor-jump="decor" data-decor-studio-open="1">装饰工作台 <span aria-hidden="true">›</span></button>
+      </nav>`;
+    showModal('detail', header('编辑人设', `
       <form id="mm-detailform">
       <section id="pa-detail-info" data-detail-panel="info" aria-label="资料">
       <div class="mm-persona-top"><div class="mm-avatar"><img id="mm-editimg" src="${$escape(fileAvatar(id))}" alt="当前人设头像"></div><div class="mm-coverhint"><strong>${$escape(nameOf(id))}</strong><label>📷 更换头像<input type="file" accept="image/*" id="mm-avatarfile" aria-describedby="pa-avatar-error"></label><span id="pa-avatar-error" class="pa-avatar-error" role="status"></span><button type="button" class="pa-duplicate-entry" data-modal="copy-from-detail">▣ 复制此人设</button><span class="mm-muted">支持从手机相册选择新头像<br>点击保存后上传，并核对酒馆原生头像</span></div></div>
@@ -2854,21 +2949,19 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       <label class="mm-label">个人标签（用顿号、逗号或换行分隔）<textarea class="mm-input" name="tags" rows="2" placeholder="例如：清冷、白毛、现代、慢热">${$escape(cfg.tags.join('、'))}</textarea></label>
       ${nativeExtraFields(id)}
       <section class="mm-bindings" aria-label="酒馆原生关联">
-        <div class="mm-bind-heading"><b>CONNECTIONS / 关联与绑定</b><small>以下操作写入酒馆本身，不是脚本的虚拟标签</small></div>
-        <div class="mm-bindstatus" id="mm-bindstatus">${bindingSummary(id)}</div>
+        <div class="mm-bind-heading"><b>关联与绑定</b><div class="mm-bindstatus" id="mm-bindstatus">${bindingSummary(id)}</div></div>
         <div class="mm-bindtools">
           <button type="button" data-bind="chat" class="mm-bindbtn"><b>绑定当前聊天</b><small>返回此聊天时自动选用</small></button>
           <button type="button" data-bind="character" class="mm-bindbtn"><b>绑定当前角色</b><small>进入这张角色卡的聊天时使用</small></button>
           <button type="button" data-bind="default" class="mm-bindbtn"><b>设为默认人设</b><small>没有其他锁定时使用</small></button>
         </div>
-        <p class="mm-muted">绑定前会切换到本张人设；再次点击当前已绑定的项目可解除。角色绑定只针对当前打开的角色卡，其他已绑定角色可在酒馆原生界面查看。</p>
-        <div class="pm-links-title">已关联的角色或群聊 <small>可单独解除；聊天绑定保存在每个聊天内，无法在此穷举</small></div>
+        <p class="mm-muted">再次点按已绑定的项目可解除绑定。</p>
+        <div class="pm-links-title">已关联的角色或群聊 <small>聊天绑定保存在各自的聊天里。</small></div>
         <div class="pm-connections" id="mm-connection-list">${connectionRows(id)}</div>
       </section>
-      <p class="mm-muted">需要转换角色卡、备份与恢复或更多原生操作，请使用上方「人设设置」。</p>
       </section>
       <section id="pa-detail-card" data-detail-panel="card" aria-label="卡面">
-      <div class="pm-editorcard"><div class="pm-editor-eyebrow">小卡设置</div>
+      <div class="pm-editorcard">
         ${cardAppearanceFields(cfg)}${decorationEditorFields(cfg)}
         ${cardTextStyleFields(cfg,'name','卡面姓名样式')}
         <label class="mm-label">卡面艺术字 / 小副标题<input class="mm-input" name="subtitle" maxlength="72" value="${$escape(cfg.subtitle)}" placeholder="Winter note."></label>${cardTextStyleFields(cfg,'subtitle','副标题样式')}
@@ -2903,11 +2996,11 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       </div>
       </section>
       </form>
-    `, `<button type="button" class="mm-btn" data-modal="close">取消</button><button type="button" class="mm-btn mm-primary" data-modal="save-detail">保存修改</button>`));
+    `, `<button type="button" class="mm-btn" data-modal="close">取消</button><button type="button" class="mm-btn mm-primary" data-modal="save-detail">保存修改</button>`, navigation));
     const form=mdl('#mm-detailform');if(form)initializeCardStyleDraft(form,id);
     syncDetailPageButtons();
     const role=mdl('[name="role"]');if(role)role.value=String(nativeInfo(id).role);
-    prepareEditorVisualPreview();updateRenameSyncControl();renderDecorationControls();updateEditorVisualPreview();installDecorationStudioEntries();
+    prepareEditorVisualPreview();updateRenameSyncControl();renderDecorationControls();updateEditorVisualPreview();
   }
   function canonicalCardStyleProfiles(profiles){
     return Object.fromEntries(['store','catalog','hybrid','editorial','gamebox','lune','afterdark'].map(design=>[design,normalizeCardStyle(profiles?.[design]||{},design)]));
@@ -3851,18 +3944,16 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       return;
     }
     const b=e.target.closest('button');if(!b || !modal.contains(b))return;
+    if(b.dataset.decorStudioOpen){enterDecorationStudio();return;}
     if(b.dataset.editorJump && modalMode==='detail'){
-      if(b.dataset.editorJump==='decor'){enterDecorationStudio();return;}
       if(usesDetailPages()){showDetailPage(b.dataset.editorJump);return;}
       if(b.dataset.editorJump==='card')updateEditorVisualPreview(true);
       const body=mdl('.mm-modalbody'),target=mdl(b.dataset.editorJump==='card'?'.pa-appearance-editor':'.mm-persona-top');
       if(body && target){
-        const navHeight=b.closest('.pa-editor-jumps')?.offsetHeight||0;
-        body.scrollTo({top:Math.max(0,body.scrollTop+target.getBoundingClientRect().top-body.getBoundingClientRect().top-navHeight-8),behavior:'auto'});
+        body.scrollTo({top:Math.max(0,body.scrollTop+target.getBoundingClientRect().top-body.getBoundingClientRect().top-8),behavior:'auto'});
       }
       return;
     }
-    if(b.dataset.decorStudioOpen){enterDecorationStudio();return;}
     if(b.dataset.decorStudioClose!==undefined){exitDecorationStudio();return;}
     if(b.dataset.decorUndo!==undefined){undoDecorationDraft();return;}
     if(b.dataset.studioPreviewSize!==undefined && decorationStudio){
@@ -4385,6 +4476,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   window.addEventListener('pagehide',onLeave);
   function destroy(){
     if(disposed)return;disposed=true;cleanupFile();
+    resetEditorSheetPosition();
     editorPreviewObserver?.disconnect();editorPreviewObserver=null;
     activeConfirmation?.cancel();
     afterDarkObserver?.disconnect();
@@ -4413,5 +4505,5 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   if(disposed)return;
   void restoreLocalFonts();
   if(open===null)toggle();
-  console.log('[人设档案] Persona Archive v1.48.2 扩展已载入');
+  console.log('[人设档案] Persona Archive v1.48.3 扩展已载入');
 }

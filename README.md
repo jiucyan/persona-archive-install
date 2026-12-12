@@ -2,7 +2,7 @@
 
 ## 安装
 
-在 SillyTavern 1.18.0 打开「扩展 → 安装扩展」，粘贴[安装仓库地址](https://github.com/jiucyan/persona-archive-install.git)，选择 `v1.48.2`。已经安装的用户可在「管理扩展」切换分支。
+在 SillyTavern 1.18.0 打开「扩展 → 安装扩展」，粘贴[安装仓库地址](https://github.com/jiucyan/persona-archive-install.git)，选择 `v1.48.3`。已经安装的用户可在「管理扩展」切换分支。
 
 ### 手动安装 ZIP
 

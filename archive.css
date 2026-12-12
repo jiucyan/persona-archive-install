@@ -2375,10 +2375,109 @@
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-font-license {margin:0 0 8px;padding:5px 0;border:0;background:transparent;color:var(--pa-ui-sub,#786773);font:10px/1.5 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-font-license-text {white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.7 system-ui,sans-serif;color:var(--pa-ui-text,#443b45)}
 
-/* Keep editing sections reachable while scrolling long persona forms. */
-#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps {display:flex;position:sticky;top:-1px;z-index:30;gap:5px;padding:5px 0 7px;margin:0 0 12px;background:var(--pa-ui-field,#fffcfa);border-bottom:1px solid var(--pa-ui-line,#d6c3cd)}
-#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button {flex:1;min-height:44px;min-width:0;padding:8px 5px;border:1px solid var(--pa-ui-line,#d6c3cd);border-radius:7px;background:var(--pa-ui-raised,#fffaf7);color:var(--pa-ui-text,#443b45);font:600 12px/1.4 system-ui,sans-serif;cursor:pointer}
-#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button:active {background:var(--pa-ui-soft,#eddee6)}
+/* The navigation lives in the window frame, above the scrolling form. */
+#ql-persona-organizer[data-ui] #ql-personamart-v5-dialog[data-mode="detail"] .mm-modalhead {
+  background:color-mix(in srgb,var(--pa-ui-panel) 80%,var(--pa-ui-soft))!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps {
+  display:flex;
+  flex:none;
+  align-items:center;
+  gap:8px;
+  padding:6px 14px 9px;
+  background:var(--pa-ui-panel,#fffbf9);
+  border-bottom:1px solid color-mix(in srgb,var(--pa-ui-line,#d6c3cd) 65%,transparent);
+}
+#ql-persona-organizer #ql-personamart-v5-dialog[data-decor-studio="1"] .pa-editor-jumps {
+  display:none;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-segments {
+  display:flex;
+  flex:0 1 176px;
+  gap:2px;
+  min-width:0;
+  padding:2px;
+  border-radius:10px;
+  background:var(--pa-ui-bg,#f3eeee);
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button {
+  min-height:34px;
+  min-width:0;
+  padding:4px 10px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--pa-ui-text,#443b45);
+  font:600 13px/1.35 system-ui,sans-serif;
+  cursor:pointer;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-segments button {flex:1}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-segments button[aria-pressed="true"] {
+  background:var(--pa-ui-raised,#fffcfa);
+  box-shadow:0 1px 3px var(--pa-ui-shadow,#583d4c17);
+  font-weight:750;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps .pa-editor-studio-shortcut {
+  flex:none;
+  margin-inline-start:auto;
+  background:var(--pa-ui-soft,#eddee6);
+  white-space:nowrap;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-studio-shortcut span {
+  margin-inline-start:3px;
+  font-size:16px;
+  line-height:0;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button:focus-visible {
+  outline:2px solid var(--pa-ui-accent,#916c83);
+  outline-offset:1px;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button:active {
+  background:color-mix(in srgb,var(--pa-ui-soft,#eddee6) 78%,var(--pa-ui-panel,#fffbf9));
+}
+@media(hover:hover) {
+  #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-segments button:hover {
+    background:var(--pa-ui-raised,#fffcfa);
+  }
+  #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-studio-shortcut:hover {
+    background:color-mix(in srgb,var(--pa-ui-soft,#eddee6) 82%,var(--pa-ui-accent,#916c83));
+  }
+}
+#ql-persona-organizer[data-ui] #ql-personamart-v5-dialog #pa-detail-info :is(.pm-native-extra,.mm-bindings) {
+  padding-inline:12px;
+  border:1px solid var(--pa-ui-line,#d6c3cd)!important;
+  border-radius:11px;
+  box-shadow:none!important;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog #pa-detail-info :is(.pm-native-extra>summary,.mm-bind-heading>b,.pm-links-title) {
+  font:650 13px/1.45 system-ui,sans-serif;
+  letter-spacing:0;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog #pa-detail-info .mm-bind-heading {
+  align-items:center;
+  gap:6px 10px;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog #pa-detail-info .mm-bind-heading .mm-bindstatus {margin:0}
+#ql-persona-organizer #ql-personamart-v5-dialog #pa-detail-info .mm-bindbtn {
+  border-radius:9px!important;
+}
+#ql-persona-organizer[data-ui] #ql-personamart-v5-dialog #pa-detail-card>.pm-editorcard {
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog #pa-detail-card .pa-appearance-editor {
+  margin-top:0;
+  border-radius:12px;
+  box-shadow:none!important;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog[data-mode="detail"] :is(.mm-modalfoot .mm-btn,.mm-modalhead .mm-x,.pa-style-controls .mm-btn) {
+  border-radius:9px!important;
+}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-avatar-error {color:var(--pa-ui-danger,#a83d51);font-size:12px;line-height:1.5}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-avatar-error:empty {position:absolute}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type {margin:6px 0 18px;padding:10px;border-color:var(--pa-ui-line,#d6c3cd);background:var(--pa-ui-field,#fffcfa);grid-template-columns:minmax(0,1fr) minmax(0,1fr);color:var(--pa-ui-text,#443b45)}
@@ -2386,11 +2485,8 @@
 @media(max-width:600px){
   #ql-persona-organizer #ql-personamart-v5-dialog[data-detail-page="info"] [data-detail-panel="card"],
   #ql-persona-organizer #ql-personamart-v5-dialog[data-detail-page="card"] [data-detail-panel="info"] {display:none}
-  #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button[aria-pressed="true"] {
-    background:var(--pa-ui-soft,#eddee6);border-color:var(--pa-ui-accent,#916c83);font-weight:750
-  }
-  #ql-persona-organizer #ql-personamart-v5-dialog #pa-detail-card>.pm-editorcard {margin-top:0}
-  #ql-persona-organizer #ql-personamart-v5-dialog #pa-detail-card>.pm-editorcard>.pm-editor-eyebrow {display:none}
+  #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps {padding-inline:10px}
+  #ql-persona-organizer #ql-personamart-v5-dialog .pa-editor-jumps button {min-height:44px}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type select {font-size:16px;min-height:44px;min-width:0}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type input[type="range"] {min-height:36px}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-inline-type .pa-text-color {grid-template-columns:34px minmax(0,1fr) 28px;gap:3px}
@@ -2400,7 +2496,6 @@
 
 /* The canvas and tools occupy separate tracks, so edits never scroll the card away. */
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-decor-editor[hidden] {display:none!important}
-#ql-persona-organizer #ql-personamart-v5-dialog .pa-decor-studio-entry {display:block;width:100%;min-height:44px;margin:10px 0;padding:10px 12px;border:1px solid var(--pa-ui-accent,#916c83);border-radius:8px;background:var(--pa-ui-soft,#eddee6);color:var(--pa-ui-text,#443b45);font:600 12px/1.5 system-ui,sans-serif;cursor:pointer}
 #ql-persona-organizer #ql-personamart-v5-dialog[data-decor-studio="1"] .mm-modalbody {padding:0!important;overflow:hidden!important}
 #ql-persona-organizer #ql-personamart-v5-dialog[data-decor-studio="1"] .pa-editor-expand {display:none!important}
 #ql-persona-organizer #ql-personamart-v5-dialog[data-decor-studio="1"] .mm-modalbody>:not(#mm-detailform),
@@ -2421,8 +2516,7 @@
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-studio-tabs button[aria-pressed="true"] {background:var(--pa-ui-soft,#eddee6);color:var(--pa-ui-text,#443b45);border-color:var(--pa-ui-line,#d6c3cd)}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-studio-tools {flex:1 1 auto;min-height:0;padding:0 12px 14px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-decor-studio .pa-decor-editor {margin:0;border:0;padding:0;min-width:0}
-#ql-persona-organizer #ql-personamart-v5-dialog .pa-decor-studio .pa-decor-editor>*,
-#ql-persona-organizer #ql-personamart-v5-dialog .pa-decor-studio .pa-decor-studio-entry {display:none!important}
+#ql-persona-organizer #ql-personamart-v5-dialog .pa-decor-studio .pa-decor-editor>* {display:none!important}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-decor-studio[data-tab="props"] [data-decor-controls],
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-decor-studio[data-tab="add"] .pa-decor-group,
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-decor-studio[data-tab="templates"] .pa-personal-templates {display:block!important}
@@ -3760,4 +3854,39 @@
     min-height: 44px;
     font-size: 16px !important;
   }
+}
+
+@media (any-pointer:fine) {
+  #ql-persona-organizer #ql-personamart-v5-dialog:is([data-mode="detail"],[data-mode="persona-create"]) .mm-modalhead {
+    cursor:grab;
+    user-select:none;
+  }
+  #ql-persona-organizer #ql-personamart-v5-dialog[data-editor-dragging="1"] .mm-modalhead {
+    cursor:grabbing;
+  }
+  #ql-persona-organizer #ql-personamart-v5-dialog .mm-modalhead button {
+    cursor:pointer;
+  }
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog[data-editor-detached="1"] {
+  top:var(--pa-editor-top,10px)!important;
+  bottom:auto!important;
+  border:0!important;
+}
+
+#ql-persona-organizer #ql-personamart-v5-dialog[data-editor-detached="1"]::backdrop {
+  background:transparent;
+  pointer-events:none;
+}
+
+#pa-archive-notice-v518[popover] {
+  right:auto;
+  bottom:auto;
+  margin:0;
+}
+
+#pa-archive-notice-v518::backdrop {
+  background:transparent;
+  pointer-events:none;
 }
