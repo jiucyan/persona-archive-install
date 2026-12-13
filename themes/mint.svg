@@ -1,0 +1,21 @@
+<svg viewBox="0 0 1024 512" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="g" x1="0" x2="1" y1="0" y2=".14">
+ <stop stop-color="#a38246" stop-opacity=".1"/><stop offset=".17" stop-color="#bd9646"/>
+ <stop offset=".33" stop-color="#fff9cc"/><stop offset=".42" stop-color="#ba8434"/>
+ <stop offset=".64" stop-color="#f3df90"/><stop offset=".84" stop-color="#fff9d4"/>
+ <stop offset="1" stop-color="#c39037" stop-opacity=".25"/>
+</linearGradient>
+</defs>
+<g fill="none" stroke="url(#g)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M458 307C515 290 547 294 607 278C657 266 689 217 742 230L766 237L800 243L833 256"/>
+ <path d="M572 149Q668 134 712 105T763 84Q800 81 818 61T845 50Q861 50 882 38T924 36"/>
+ <path d="M665 421Q728 405 764 373L785 347Q795 329 816 326T852 304Q873 295 899 301T952 291L992 260"/>
+</g>
+<g stroke="url(#g)" stroke-width="1.25" stroke-dasharray="2 5 11 3 1 3 5 2" fill="none" opacity=".86">
+ <path d="M429 318C522 294 589 309 674 259Q710 237 757 246"/>
+ <path d="M714 126Q731 97 775 95Q797 95 826 68"/>
+</g>
+<g fill="#b89243"><circle cx="630" cy="248" r="2"/><circle cx="649" cy="241" r="2.3"/><circle cx="668" cy="226" r="1.8"/><circle cx="787" cy="74" r="2.1"/><circle cx="855" cy="40" r="1.7"/><circle cx="798" cy="221" r="1.5"/><circle cx="731" cy="372" r="2.2"/></g>
+<g fill="#fff8c3"><circle cx="736" cy="232" r="3.2"/><circle cx="769" cy="103" r="2.3"/><circle cx="927" cy="272" r="2.8"/><circle cx="785" cy="366" r="2.2"/></g>
+</svg>

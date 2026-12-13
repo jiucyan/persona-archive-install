@@ -3900,3 +3900,521 @@
   background:transparent;
   pointer-events:none;
 }
+
+/* Homepage only. Keep the dialog, card artwork and host untouched. */
+#ql-persona-organizer[data-ui]{container:pa-home / inline-size;min-width:0}
+#ql-persona-organizer[data-ui] #mm-shop{--pa-home-ground:var(--pa-ui-panel);--pa-home-light:var(--pa-ui-soft);--pa-home-foil:var(--pa-ui-accent2);--pa-home-accent:var(--pa-ui-accent);--pa-home-low:var(--pa-ui-accent);--pa-home-action-text:var(--pa-ui-on);--pa-home-ink:var(--pa-ui-text);--pa-home-sub:var(--pa-ui-sub)}
+#ql-persona-organizer[data-ui=cream] #mm-shop,
+#ql-persona-organizer [data-ui-theme=cream] .pa-ui-sample{
+  --pa-home-ground:#fffbf6;
+  --pa-home-light:#f7dfc8;
+  --pa-home-foil:#b5844b;
+  --pa-home-accent:#8c5d51;
+  --pa-home-low:#794d47;
+  --pa-home-action-text:#fffdfa;
+  --pa-home-glaze:linear-gradient(128deg,transparent 39%,#f8d9b34d 56%,#fff9ee66 56.5%,transparent 73%,#deb79c48 74%,transparent 88%);
+  --pa-home-ink:#503930;
+  --pa-home-sub:#785d50;
+  --pa-home-painting:url("./themes/cream.webp");
+}
+#ql-persona-organizer[data-ui=rose] #mm-shop,
+#ql-persona-organizer [data-ui-theme=rose] .pa-ui-sample{
+  --pa-home-ground:#fffafa;
+  --pa-home-light:#f6dce3;
+  --pa-home-foil:#ba7e69;
+  --pa-home-accent:#a05270;
+  --pa-home-low:#88405d;
+  --pa-home-action-text:#fffafa;
+}
+#ql-persona-organizer[data-ui=blue] #mm-shop,
+#ql-persona-organizer [data-ui-theme=blue] .pa-ui-sample{
+  --pa-home-ground:#f9fcfd;
+  --pa-home-light:#cfe8ee;
+  --pa-home-foil:#be9454;
+  --pa-home-accent:#436f94;
+  --pa-home-low:#365b80;
+  --pa-home-action-text:white;
+  --pa-home-glaze:radial-gradient(ellipse 52% 150% at 76% 162%,#9accdb55 0%,#fff9 50%,transparent 60%);
+  --pa-home-painting:url("./themes/blue.webp");
+}
+#ql-persona-organizer[data-ui=mint] #mm-shop,
+#ql-persona-organizer [data-ui-theme=mint] .pa-ui-sample{
+  --pa-home-ground:#fbfbf3;
+  --pa-home-light:#dbe8ce;
+  --pa-home-foil:#b59047;
+  --pa-home-accent:#4b7158;
+  --pa-home-low:#385b4b;
+  --pa-home-action-text:white;
+  --pa-home-glaze:radial-gradient(ellipse 52% 135% at 95% 132%,#75a48047,transparent 82%),radial-gradient(ellipse 36% 110% at 60% 130%,#b8c99447,transparent 76%);
+  --pa-home-painting:url("./themes/mint.webp");
+  --pa-home-detail:url("./themes/mint.svg");
+}
+#ql-persona-organizer[data-ui=lilac] #mm-shop,
+#ql-persona-organizer [data-ui-theme=lilac] .pa-ui-sample{
+  --pa-home-ground:#fcfaff;
+  --pa-home-light:#e6dafb;
+  --pa-home-foil:#a397ba;
+  --pa-home-accent:#80609a;
+  --pa-home-low:#654f8f;
+  --pa-home-action-text:white;
+  --pa-home-glaze:linear-gradient(145deg,transparent 37%,#e6dbfb83 55%,#fff6 61%,#f8d6ff55 70%,transparent 83%);
+  --pa-home-painting:url("./themes/lilac.webp");
+  --pa-home-detail:url("./themes/lilac.svg");
+}
+#ql-persona-organizer[data-ui=peach] #mm-shop,
+#ql-persona-organizer [data-ui-theme=peach] .pa-ui-sample{
+  --pa-home-ground:#fffbf4;
+  --pa-home-light:#ffdfc0;
+  --pa-home-foil:#d08a48;
+  --pa-home-accent:#a55e41;
+  --pa-home-low:#954a39;
+  --pa-home-action-text:white;
+  --pa-home-glaze:radial-gradient(ellipse 46% 116% at 72% 95%,#ffc97b61,#ffdab544 52%,transparent 88%);
+  --pa-home-painting:url("./themes/peach.webp");
+  --pa-home-detail:url("./themes/peach.svg");
+}
+#ql-persona-organizer[data-ui=night] #mm-shop,
+#ql-persona-organizer [data-ui-theme=night] .pa-ui-sample{
+  --pa-home-ground:#191f32;
+  --pa-home-light:#403c67;
+  --pa-home-foil:#dcba7b;
+  --pa-home-accent:#c5bdf2;
+  --pa-home-low:#a7acdf;
+  --pa-home-action-text:#211d38;
+  --pa-home-glaze:radial-gradient(circle at 50% 50%,#eadcff66 .6px,transparent 1px) 0 0/49px 37px,radial-gradient(circle at 50% 50%,#f5d79270 .6px,transparent 1px) 6px 4px/97px 57px;
+  --pa-home-painting:url("./themes/night.webp");
+}
+#ql-persona-organizer[data-ui=ink] #mm-shop,
+#ql-persona-organizer [data-ui-theme=ink] .pa-ui-sample{
+  --pa-home-ground:#122a26;
+  --pa-home-light:#235b49;
+  --pa-home-foil:#d7b972;
+  --pa-home-accent:#e0c689;
+  --pa-home-low:#c6aa6b;
+  --pa-home-action-text:#182b22;
+  --pa-home-glaze:radial-gradient(ellipse 52% 86% at 77% 123%,#558c6055,transparent 86%),linear-gradient(143deg,transparent 25%,#407e6750 62%,transparent 66%);
+  --pa-home-painting:url("./themes/ink.webp");
+}
+#ql-persona-organizer[data-ui] #mm-shop{--pa-home-chrome:color-mix(in srgb,var(--pa-home-light) 23%,var(--pa-home-ground));--pa-home-hairline:color-mix(in srgb,var(--pa-home-accent) 25%,var(--pa-home-ground))}
+#ql-persona-organizer:is([data-ui=night],[data-ui=ink]) #mm-shop{--pa-home-hairline:color-mix(in srgb,var(--pa-home-accent) 20%,var(--pa-home-ground))}
+/* Typography, gallery controls and shelf dimensions. */
+#ql-persona-organizer[data-ui] #mm-shop .pa-home-label{display:inline-flex !important;align-items:center !important;justify-content:center !important;vertical-align:middle !important;gap:6px !important;line-height:inherit !important;color:inherit !important;font-size:inherit !important;font-weight:inherit !important;white-space:nowrap !important;pointer-events:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-home-icon{display:block !important;width:16px !important;height:16px !important;flex:none !important;color:inherit !important;fill:none !important;stroke:currentColor !important;stroke-linecap:round !important;stroke-linejoin:round !important}
+#ql-persona-organizer[data-ui] #mm-shop{--pa-home-ui:'Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif !important;--pa-home-display:'Songti SC','Source Han Serif SC','Noto Serif CJK SC','SimSun',serif !important;--pa-home-pad:24px !important;border:1px solid var(--pa-home-hairline) !important;border-radius:17px !important;margin:0 !important;overflow:hidden !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head{display:flex !important;align-items:center !important;gap:10px !important;padding:20px var(--pa-home-pad) 17px !important;border:0 !important;border-bottom:1px solid var(--pa-home-line) !important;position:relative !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-tag{display:flex !important;align-items:center !important;gap:9px !important;font:600 10px/14px Georgia,'Times New Roman',serif !important;color:var(--pa-home-sub) !important;letter-spacing:.2em !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-home-mark{color:var(--pa-home-gold) !important;gap:1px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-home-mark:before{content:"" !important;width:26px !important;height:1px !important}
+#ql-persona-organizer[data-ui] #mm-shop :is(.pa-home-mark,.pa-home-rule) svg{width:10px !important;height:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-heading{font:700 26px/1.22 var(--pa-home-display) !important;letter-spacing:.075em !important;color:var(--pa-home-ink) !important;margin:5px 0 4px !important;padding:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-help{font:400 12px/1.5 var(--pa-home-ui) !important;color:var(--pa-home-sub) !important;letter-spacing:.02em !important;margin:0 !important;padding:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions{gap:9px !important;align-items:center !important}
+#ql-persona-organizer[data-ui] #mm-shop :is(.pa-current-buttons,.pm-head-actions,.mm-row) button{display:inline-flex !important;align-items:center !important;justify-content:center !important;min-height:var(--pa-home-btn) !important;height:var(--pa-home-btn) !important;width:auto !important;text-align:center !important;margin:0 !important;padding:0 16px !important;font:500 13px/1.15 var(--pa-home-ui) !important;letter-spacing:.015em !important;color:var(--pa-home-sub) !important;border:1px solid var(--pa-home-hairline) !important;border-radius:9px !important;transition:background .15s,box-shadow .15s,transform .14s !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions button{padding:0 13px !important;min-height:36px !important;height:36px !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions .pa-header-minimize{width:36px !important;padding:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-card-settings-trigger svg{width:17px !important;height:17px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-inside{padding:18px var(--pa-home-pad) 22px !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel{isolation:isolate !important;overflow:hidden !important;position:relative !important;border:1px solid var(--pa-home-hairline) !important;border-radius:13px !important;gap:12px !important;padding:16px 18px 16px 21px !important;margin:0 0 13px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-identity{gap:16px !important;flex:1 1 0 !important;max-width:100% !important;min-width:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-photo{height:79px !important;width:65px !important;display:grid !important;place-items:center !important;overflow:hidden !important;border:3px solid var(--pa-home-hairline) !important;border-radius:8px !important;position:relative !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-photo img{object-position:center 27% !important;border-radius:4px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-photo:after{content:"" !important;position:absolute !important;inset:0 !important;border:1px solid var(--pa-home-hairline) !important;border-radius:5px !important;pointer-events:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info{gap:4px !important;min-width:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-kicker{font:600 11px/1.35 var(--pa-home-ui) !important;color:var(--pa-home-sub) !important;letter-spacing:.05em !important;gap:8px !important;padding-left:2px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-kicker i{width:6px !important;height:6px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-en{font:400 9px/1.1 Georgia,serif !important;letter-spacing:.11em !important;color:var(--pa-home-sub) !important;margin-left:2px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info b.pa-current-name{font:700 23px/1.32 var(--pa-home-display) !important;letter-spacing:.04em !important;color:var(--pa-home-ink) !important;margin:0 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info small{line-height:17px !important;font-size:12px !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-icon{margin-right:6px !important;vertical-align:-2px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-icon svg{width:13px !important;height:13px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons{display:flex !important;align-items:center !important;flex:0 0 auto !important;gap:9px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons button{min-width:111px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons .pa-current-switch{color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row{display:flex !important;align-items:center !important;gap:9px !important;flex-wrap:nowrap !important;margin:0 !important;padding:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row .mm-btn{padding:0 17px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row .mm-primary{color:var(--pa-home-sub) !important;font-weight:600 !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title{display:flex !important;align-items:center !important;gap:13px !important;min-height:32px !important;margin:19px 0 8px !important;padding:0 !important;border:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title b{display:flex !important;align-items:center !important;gap:8px !important;font:600 16px/1.4 var(--pa-home-ui) !important;letter-spacing:.035em !important;color:var(--pa-home-ink) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title b svg{width:18px !important;height:18px !important;color:var(--pa-home-rose) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .pa-home-rule{flex:1 !important;gap:5px !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-home-rule:before{content:"" !important;width:100% !important;height:1px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .mm-minibtn{font:500 13px/1.4 var(--pa-home-ui) !important;padding:0 1px !important;margin:0 !important;min-height:32px !important;height:32px !important;display:flex !important;align-items:center !important;color:var(--pa-home-sub) !important;border:0 !important;border-radius:6px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .mm-minibtn svg{width:15px !important;height:15px !important}
+#ql-persona-organizer[data-ui] #mm-shop :is(.mm-row,.pm-head-actions,.pa-current-buttons,.mm-section-title) button:hover{filter:brightness(.976) !important;transform:translateY(-1px) !important}
+#ql-persona-organizer[data-ui] #mm-shop :is(.mm-row,.pm-head-actions,.pa-current-buttons,.mm-section-title) button:active{transform:translateY(1px) !important}
+#ql-persona-organizer[data-ui] #mm-shop :is(.mm-head,.mm-inside) button:focus-visible{outline:2px solid var(--pa-home-accent) !important;outline-offset:2px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{--pa-home-cover:99px !important;--pa-home-art:65px !important;--pa-home-rail-gap:14px !important;--pa-home-cell:calc((100% - 3 * var(--pa-home-rail-gap)) / 4) !important;display:flex !important;gap:var(--pa-home-rail-gap) !important;margin:0 -1px !important;padding:3px 1px 9px !important;overflow-x:auto !important;overflow-y:hidden !important;scroll-padding-inline:1px !important;scrollbar-width:thin !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card{flex:0 0 var(--pa-home-cell) !important;min-width:164px !important;width:var(--pa-home-cell) !important;max-width:none !important;height:calc(var(--pa-home-cover) + 3px) !important;position:relative !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card:before{position:absolute !important;inset:6px 4px 0 5px !important;border:1px solid color-mix(in srgb,var(--pa-home-accent) 41%,white) !important;border-radius:7px !important;transform:rotate(.85deg) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .mm-folder{width:100% !important;height:var(--pa-home-cover) !important;display:flex !important;align-items:center !important;gap:0 !important;overflow:hidden !important;position:relative !important;padding:8px 7px 8px 12px !important;border-radius:7px !important;border:1px solid color-mix(in srgb,var(--pa-home-accent) 40%,#f8eeee) !important;transition:box-shadow .16s !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .mm-folder:before{width:4px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .mm-folder:after{inset:3px 3px 3px 6px !important;border:1px solid var(--pa-home-hairline) !important;border-left:0 !important;border-radius:0 4px 4px 0 !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .pm-shelf-art{flex:0 0 var(--pa-home-art) !important;width:var(--pa-home-art) !important;height:calc(var(--pa-home-cover) - 20px) !important;transform:rotate(-2deg) !important;border:3px solid var(--pa-home-hairline) !important;border-radius:3px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .pm-shelf-art img{opacity:1 !important;filter:saturate(.86) !important;object-position:center 25% !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-artline{inset:2px !important;border:1px solid var(--pa-home-hairline) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-meta{gap:4px !important;padding:0 0 0 14px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-index{font:600 10px/1.2 Georgia,serif !important;letter-spacing:.09em !important;color:color-mix(in srgb,var(--pa-home-accent) 80%,#4b3740) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-index i{font:400 9px/1.2 Georgia,serif !important;letter-spacing:.1em !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fname{font:600 15px/1.45 var(--pa-home-ui) !important;letter-spacing:.015em !important;color:var(--pa-home-ink) !important;margin:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pa-shelf-subtitle{font:400 9px/1.15 Georgia,serif !important;letter-spacing:.075em !important;color:var(--pa-home-sub) !important;margin:-2px 0 0 !important;max-width:100% !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fsmall{font:400 11px/1.25 var(--pa-home-ui) !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fsmall strong{font:600 13px/1.25 Georgia,serif !important;color:var(--pa-home-sub) !important;letter-spacing:.05em !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-corner{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card.pm-is-current .pm-shelf-corner{display:flex !important;position:absolute !important;left:auto !important;right:13px !important;top:-1px !important;bottom:auto !important;height:27px !important;width:17px !important;border:0 !important;border-radius:0 !important;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%) !important;justify-content:center !important;align-items:flex-start !important;padding-top:5px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card.pm-is-current:has(.pm-shelf-more) .pm-shelf-corner{left:12px !important;right:auto !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-corner svg{width:12px !important;height:12px !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-more{top:1px !important;right:2px !important;height:29px !important;width:29px !important;min-height:29px !important;border-radius:6px !important;border:0 !important;font:600 17px/1 var(--pa-home-ui) !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders+.mm-section-title{margin-top:12px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-tools{gap:10px !important;height:43px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search .pa-home-glass{position:absolute !important;left:14px !important;top:50% !important;transform:translateY(-50%) !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search .pa-home-glass svg{width:17px !important;height:17px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search #mm-search{height:100% !important;min-height:100% !important;padding:0 36px 0 40px !important;font:400 14px/1.4 var(--pa-home-ui) !important;color:var(--pa-home-ink) !important;border:1px solid var(--pa-home-hairline) !important;border-radius:9px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search #mm-search:placeholder-shown{padding-right:8px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search #mm-search::placeholder{color:var(--pa-home-sub) !important;opacity:1 !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search #mm-search:focus{outline:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search #pa-search-clear{color:var(--pa-home-rose) !important;min-height:100% !important;width:36px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch{padding:3px !important;gap:2px !important;border:1px solid var(--pa-home-hairline) !important;border-radius:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch [data-gallery-view]{padding:0 15px !important;min-height:0 !important;border:0 !important;border-radius:7px !important;font:500 13px/1.3 var(--pa-home-ui) !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch .pa-home-label{gap:5px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch svg{height:15px !important;width:15px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch [aria-pressed=true]{color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-shelfhead{margin:16px 0 14px !important;padding:0 0 10px !important;border-bottom:1px solid var(--pa-home-hairline) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-shelf-name{display:flex !important;align-items:center !important;gap:8px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-shelfhead strong#mm-current-title{color:var(--pa-home-ink) !important;font:600 14px/1.45 var(--pa-home-ui) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-shelfhead #mm-count{font:400 12px/1.45 var(--pa-home-ui) !important;color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-shelfhead .mm-minibtn{border-radius:7px !important;border:1px solid var(--pa-home-hairline) !important;color:var(--pa-home-sub) !important;font-size:12px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid:not(.mm-list){gap:16px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid .pa-current-mark{color:white !important;letter-spacing:.02em !important;border-radius:1px 5px 1px 6px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid .pm-card-more{border-radius:7px !important;color:var(--pa-home-sub) !important}
+@container pa-home (max-width:850px){
+#ql-persona-organizer[data-ui] #mm-shop{--pa-home-pad:18px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{--pa-home-rail-gap:12px !important;--pa-home-cell:calc((100% - 2 * var(--pa-home-rail-gap)) / 3) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid:not(.mm-list){gap:13px !important}
+}
+@container pa-home (max-width:740px){
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-en{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons button{padding:0 11px !important;min-width:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-card-settings-trigger{width:36px !important;padding:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-set-label{display:none !important}
+}
+@container pa-home (max-width:615px){
+#ql-persona-organizer[data-ui] #mm-shop{--pa-home-pad:13px !important;border-radius:13px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head{padding:14px var(--pa-home-pad) 12px !important;gap:6px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-tag{font-size:9px !important;letter-spacing:.165em !important;gap:6px !important;line-height:12px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-home-mark:before{width:18px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-heading{font-size:22px !important;margin:4px 0 3px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-help{font-size:11px !important;letter-spacing:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions{gap:6px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions button{min-height:34px !important;height:34px !important;width:34px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-inside{padding:13px var(--pa-home-pad) 18px !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel{padding:14px 12px 12px 15px !important;gap:13px !important;margin-bottom:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-identity{flex:1 1 100% !important;gap:14px !important;padding-left:3px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-photo{width:51px !important;height:62px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info{gap:3px !important;max-width:calc(100% - 70px) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-kicker{font-size:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-en{display:inline !important;font-size:8px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info b.pa-current-name{font-size:20px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info small{font-size:11px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons{flex:1 1 100% !important;gap:8px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons button{flex:1 1 0 !important;padding:0 4px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row{display:grid !important;grid-template-columns:1.33fr 1fr 1fr !important;gap:8px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row .mm-spacer{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row .mm-btn{width:100% !important;min-width:0 !important;padding:0 5px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title{margin:15px 0 5px !important;gap:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title b{font-size:15px !important;gap:6px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .mm-minibtn{font-size:12px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{--pa-home-art:53px !important;--pa-home-rail-gap:10px !important;--pa-home-cell:calc((100% - var(--pa-home-rail-gap)) / 2) !important;--pa-home-cover:90px !important;padding-bottom:7px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card{min-width:158px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .mm-folder{padding:7px 5px 7px 10px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-meta{padding-left:9px !important;gap:4px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-index{font-size:9px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-index i{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fname{font-size:13px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fsmall{font-size:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pa-shelf-subtitle{letter-spacing:.035em !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card.pm-is-current .pm-shelf-corner{width:15px !important;height:24px !important;right:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-more{right:1px !important;top:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders+.mm-section-title{margin-top:8px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-tools{gap:8px !important;height:40px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search #mm-search{font-size:14px !important;padding-left:33px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search .pa-home-glass{left:11px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search .pa-home-glass svg{width:16px !important;height:16px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch [data-gallery-view]{font-size:12px !important;padding:0 8px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch svg{width:14px !important;height:14px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-shelfhead{margin:13px 0 12px !important;padding:0 0 8px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid:not(.mm-list){gap:12px !important}
+}
+@container pa-home (max-width:390px){
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch [data-gallery-view]{padding:0 6px !important}
+}
+@container pa-home (max-width:365px){
+#ql-persona-organizer[data-ui] #mm-shop{--pa-home-pad:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head{padding-top:13px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-help{font-size:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions{gap:5px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions button{width:32px !important;height:33px !important;min-height:33px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-en{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{--pa-home-art:47px !important;--pa-home-rail-gap:9px !important;--pa-home-cover:85px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card{min-width:151px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch svg{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch [data-gallery-view]{padding:0 5px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid:not(.mm-list){gap:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row .mm-btn{font-size:12px !important}
+}
+@media(prefers-reduced-motion:reduce){
+#ql-persona-organizer[data-ui] #mm-shop :is(.mm-row,.pm-head-actions,.pa-current-buttons,.mm-section-title) button{transition:none !important;transform:none !important}
+}
+#ql-persona-organizer[data-ui] #mm-shop .mm-help .pa-home-label{white-space:normal !important;text-align:left !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-corner svg path{fill:#fff9eb !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pa-shelf-subtitle{font-weight:400 !important;line-height:12px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fsmall strong{font-family:'Segoe UI',Arial,sans-serif !important;font-size:11px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-index{font-family:'Times New Roman',serif !important;font-size:10px !important;font-weight:600 !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fname{font-family:var(--pa-folder-font,var(--pa-home-ui)) !important;color:var(--pa-folder-text,var(--pa-home-ink)) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-meta{gap:4px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-more{font-weight:400 !important;letter-spacing:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .pm-shelf-art img{object-position:var(--pa-folder-x,50%) var(--pa-folder-y,25%) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-folder.mm-current .mm-fsmall{color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row [hidden]{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions button[hidden]{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .mm-minibtn:hover{color:var(--pa-home-sub) !important;filter:none !important}
+@container pa-home (min-width:616px){
+#ql-persona-organizer[data-ui] #mm-shop .mm-head{padding:17px var(--pa-home-pad) 15px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-inside{padding-top:16px !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel{padding-block:14px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title{margin-top:15px !important;margin-bottom:6px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders+.mm-section-title{margin-top:8px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-shelfhead{margin-top:13px !important;margin-bottom:13px !important}
+}
+@container pa-home (min-width:616px) and (max-width:1020px){
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{--pa-home-art:56px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-meta{padding-left:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fname{font-size:13px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-index i{display:none !important}
+}
+@container pa-home (max-width:615px){
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-meta{gap:3px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-index{font-size:9px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row:has(button[hidden]){grid-template-columns:1.3fr 1fr !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-kicker .pa-home-label{gap:4px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-help{letter-spacing:.01em !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pa-shelf-subtitle{font-size:8px !important;letter-spacing:.055em !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fsmall strong{font-size:10px !important}
+}
+@container pa-home (max-width:380px){
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{--pa-home-art:46px !important;--pa-home-rail-gap:8px !important;--pa-home-cover:84px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card{min-width:134px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-meta{padding-left:7px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .pm-shelf-art{border-width:2px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fname{font-size:12px !important;letter-spacing:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pa-shelf-subtitle{letter-spacing:0 !important;font-size:8px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-more{height:25px !important;width:25px !important;min-height:25px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-en{display:none !important}
+}
+@container pa-home (max-width:345px){
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{--pa-home-art:42px !important;--pa-home-cover:80px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-meta{gap:2px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-fname{font-size:11.5px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-index{font-size:8px !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pa-shelf-subtitle{font-size:7.5px !important}
+}
+/* A quiet header wash, lighter frames and theme colours shared by controls. */
+#ql-persona-organizer[data-ui] #mm-shop {
+ --pa-home-rose:var(--pa-home-accent) !important;--pa-home-gold:var(--pa-home-foil) !important;--pa-home-line:var(--pa-home-hairline) !important;
+ --pa-home-pressed:linear-gradient(128deg,var(--pa-home-accent),var(--pa-home-low)) !important;
+ --pa-home-section-ink:color-mix(in srgb,var(--pa-home-accent) 68%,var(--pa-home-ink));
+ --pa-home-depth:color-mix(in srgb,var(--pa-home-accent) 9%,transparent);
+ --pa-home-paper-shadow:0 2px 5px var(--pa-home-depth);
+ --pa-home-btn:39px !important;
+ background:var(--pa-home-ground) !important;border-color:var(--pa-home-hairline) !important
+}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head{
+ background:var(--pa-home-glaze,linear-gradient(transparent,transparent)),radial-gradient(ellipse 60% 160% at 91% -11%,color-mix(in srgb,var(--pa-home-light) 89%,var(--pa-home-ground)),transparent 80%),
+    linear-gradient(105deg,var(--pa-home-chrome),var(--pa-home-ground) 59%,var(--pa-home-chrome)) !important;
+ padding:15px var(--pa-home-pad) 14px !important;border-color:var(--pa-home-hairline) !important
+}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head:after{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-heading{color:var(--pa-home-ink) !important;font-size:25px !important;line-height:1.18 !important;margin:4px 0 4px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-tag{color:var(--pa-home-accent) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .pa-home-mark{color:var(--pa-home-foil) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-inside{padding-top:16px !important;background:linear-gradient(155deg,var(--pa-home-ground) 0%,color-mix(in srgb,var(--pa-home-light) 11%,var(--pa-home-ground)) 70%,var(--pa-home-ground)) !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel{border-color:color-mix(in srgb,var(--pa-home-accent) 43%,var(--pa-home-ground)) !important;box-shadow:var(--pa-home-paper-shadow) !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel::after{border-color:color-mix(in srgb,var(--pa-home-foil) 28%,transparent) !important;box-shadow:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-photo{box-shadow:0 0 0 1px var(--pa-home-hairline),0 0 0 3px var(--pa-home-ground),0 0 0 4px color-mix(in srgb,var(--pa-home-foil) 52%,var(--pa-home-ground)),0 3px 8px var(--pa-home-depth) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-kicker{color:var(--pa-home-accent) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-kicker i{background:var(--pa-home-accent) !important;box-shadow:0 0 0 2px var(--pa-home-chrome) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info small{max-width:100% !important;overflow:hidden !important;white-space:nowrap !important;text-overflow:ellipsis !important}
+#ql-persona-organizer[data-ui] #mm-shop :is(.mm-row,.pm-head-actions,.pa-current-buttons) button{
+ border:1px solid var(--pa-home-hairline) !important;color:var(--pa-home-section-ink) !important;
+ background:var(--pa-home-ground) !important;box-shadow:0 1px 2px var(--pa-home-depth) !important;border-radius:9px !important
+}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions button{color:var(--pa-home-accent) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons button.pa-current-switch,
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch [data-gallery-view][aria-pressed=true],
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid .pa-current-mark{
+ color:var(--pa-home-action-text) !important;background:var(--pa-home-pressed) !important;
+ border-color:transparent !important;box-shadow:inset 0 1px 0 #fff2,0 2px 4px var(--pa-home-depth) !important
+}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid .pa-current-mark::before{background:var(--pa-home-action-text) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row button.mm-primary{color:var(--pa-home-section-ink) !important;background:color-mix(in srgb,var(--pa-home-light) 60%,var(--pa-home-ground)) !important;border-color:color-mix(in srgb,var(--pa-home-accent) 37%,var(--pa-home-ground)) !important}
+#ql-persona-organizer[data-ui] #mm-shop :is(.mm-row,.pm-head-actions,.pa-current-buttons) button:hover{border-color:var(--pa-home-accent) !important;filter:brightness(1.025) !important;box-shadow:var(--pa-home-paper-shadow) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title :is(b svg,.mm-minibtn){color:var(--pa-home-accent) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .pa-home-rule{color:var(--pa-home-foil) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .pa-home-rule:before{background:linear-gradient(90deg,var(--pa-home-hairline),color-mix(in srgb,var(--pa-home-foil) 48%,transparent)) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card{--pa-home-accent:color-mix(in srgb,var(--shelf-accent,var(--pa-home-rose)) 32%,var(--pa-home-rose)) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card.pm-is-current{--pa-home-accent:var(--pa-home-rose) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card.pm-is-current .pm-shelf-corner{
+ --pa-home-silk:color-mix(in srgb,var(--pa-home-foil) 45%,var(--pa-home-rose));
+ background:linear-gradient(100deg,var(--pa-home-silk),color-mix(in srgb,var(--pa-home-silk) 62%,#ffedcf) 38%,var(--pa-home-silk) 91%) !important;
+ box-shadow:inset 0 1px 2px #422e201f !important
+}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-folder.mm-current .pm-shelf-index{color:var(--pa-home-section-ink) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .mm-folder{
+ background:linear-gradient(135deg,var(--pa-home-ground) 20%,var(--pa-home-chrome)) !important;
+ border-color:var(--pa-home-hairline) !important;box-shadow:0 2px 4px var(--pa-home-depth) !important;
+}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .mm-folder.mm-current{
+ background:linear-gradient(122deg,var(--pa-home-ground),color-mix(in srgb,var(--pa-home-light) 68%,var(--pa-home-ground))) !important;
+ border-color:var(--pa-home-rose) !important;box-shadow:0 2px 5px var(--pa-home-depth),inset 0 0 0 2px color-mix(in srgb,var(--pa-home-ground) 60%,transparent) !important
+}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-folder.mm-current:before{background:var(--pa-home-rose) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-art{box-shadow:0 0 0 1px var(--pa-home-hairline),0 2px 5px var(--pa-home-depth) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid .pa-current-card{border-color:var(--pa-home-accent) !important;box-shadow:0 0 0 2px color-mix(in srgb,var(--pa-home-accent) 52%,transparent) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid .pm-card-more{border-color:var(--pa-home-hairline) !important;color:var(--pa-home-accent) !important;background:var(--pa-home-ground) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch{background:var(--pa-home-chrome) !important;border-color:var(--pa-home-hairline) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-tools .pa-gallery-search #mm-search{background:var(--pa-home-ground) !important;border-color:var(--pa-home-hairline) !important;box-shadow:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search .pa-home-glass{color:var(--pa-home-accent) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-tools .pa-gallery-search #mm-search:focus{border-color:var(--pa-home-accent) !important;box-shadow:0 0 0 3px var(--pa-home-depth) !important}
+#ql-persona-organizer[data-ui] #mm-shop :is(.mm-head,.mm-inside) button:focus-visible{outline-color:var(--pa-home-rose) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title{margin-top:14px !important}
+@container pa-home (max-width:740px) and (min-width:616px){
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons button{min-width:92px !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel{column-gap:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-identity{min-width:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{--pa-home-art:48px !important;--pa-home-cover:92px !important}
+}
+@container pa-home (max-width:615px){
+#ql-persona-organizer[data-ui] #mm-shop {--pa-home-pad:clamp(11px,3.5cqi,16px) !important;--pa-home-btn:38px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head{padding:12px var(--pa-home-pad) 11px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-heading{font-size:22px !important;margin:4px 0 3px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-help{font-size:11px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-inside{padding:12px var(--pa-home-pad) 18px !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel{padding:13px 12px 12px 15px !important;gap:12px !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel .pa-current-buttons{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;width:100% !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel .pa-current-buttons button{min-width:0 !important;height:38px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons button:only-child{grid-column:1/-1}
+#ql-persona-organizer[data-ui] #mm-shop .mm-row .mm-btn{min-height:38px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info .pa-current-en{display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info .pa-current-kicker{font-size:11px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions button{width:36px !important;height:36px !important;min-height:36px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions button.pa-header-minimize{width:36px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title{margin:12px 0 5px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-shelfhead{margin:11px 0 12px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .mm-minibtn{min-height:34px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch [data-gallery-view]{min-width:43px !important}
+}
+@container pa-home (max-width:365px){
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-help{font-size:10px !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel{padding-inline:13px 10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .pm-head-actions button{min-width:32px !important;width:32px !important}
+}
+@container pa-home (min-width:368px) and (max-width:615px){
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .pm-head-actions .pm-card-settings-trigger{width:auto !important;padding:0 10px !important}
+#ql-persona-organizer[data-ui] #mm-shop .pm-head-actions .pa-set-label{display:inline !important}
+}
+/* Responsive paper artwork. Only the active palette requests an image. */
+#ql-persona-organizer[data-ui] #mm-shop .mm-awning,
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-tag::before,
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title b::before,
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title b::after,
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .pa-shelf-hint {display:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-tag,
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title b,
+#ql-persona-organizer[data-ui] #mm-shop .mm-row,
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders {border:0 !important;background:none !important;box-shadow:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-tag,
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title b {padding:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-help{color:var(--pa-home-sub) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .mm-heading{letter-spacing:.055em !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-head .pa-home-mark:before{background:linear-gradient(90deg,transparent,var(--pa-home-foil)) !important}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel {
+  --pa-home-coat:61%; --pa-home-shift:-27%; --pa-home-strength:.62; --pa-home-ratio:2; --pa-home-mix:multiply;
+  --pa-home-fade:linear-gradient(105deg,transparent 4%,#0001 16%,#0007 36%,#000c 54%,#000 82%),linear-gradient(to bottom,#000 68%,#000b 79%,transparent 99%);
+  background:linear-gradient(107deg,var(--pa-home-chrome),var(--pa-home-ground) 43%,var(--pa-home-ground) 56%,var(--pa-home-chrome)) !important;
+  color:var(--pa-home-ink) !important
+}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel::before {
+  content:"" !important;position:absolute !important;inset:0 0 auto auto !important;z-index:-1 !important;pointer-events:none !important;
+  height:auto !important;width:var(--pa-home-coat) !important;aspect-ratio:var(--pa-home-ratio) !important;
+  border-radius:0 !important;background-color:transparent !important;
+  background-image:var(--pa-home-detail,none),var(--pa-home-painting,none) !important;
+  background-position:center !important;background-size:104% 104% !important;background-repeat:no-repeat !important;
+  transform:translate(var(--pa-home-offset,0%),var(--pa-home-shift)) !important;opacity:var(--pa-home-strength) !important;
+  mix-blend-mode:var(--pa-home-mix) !important;mask-image:var(--pa-home-fade) !important;mask-composite:intersect !important;
+  border:0 !important;box-shadow:none !important
+}
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel::after {
+  content:"" !important;position:absolute !important;inset:3px !important;z-index:-1 !important;pointer-events:none !important;
+  width:auto !important;height:auto !important;border:1px solid color-mix(in srgb,var(--pa-home-foil) 28%,transparent) !important;
+  border-radius:9px !important;background:none !important
+}
+#ql-persona-organizer:is([data-ui=rose],[data-ui=custom]) #mm-shop #pa-current-panel{background:var(--pa-home-ground) !important}
+#ql-persona-organizer:is([data-ui=rose],[data-ui=custom]) #mm-shop #pa-current-panel::before{display:none !important;content:none !important;background-image:none !important}
+#ql-persona-organizer[data-ui=cream] #mm-shop #pa-current-panel{--pa-home-coat:62%;--pa-home-shift:-25%;--pa-home-strength:.72}
+#ql-persona-organizer[data-ui=blue] #mm-shop #pa-current-panel{--pa-home-coat:57%;--pa-home-shift:-48%;--pa-home-strength:.54;--pa-home-ratio:1.5}
+#ql-persona-organizer[data-ui=lilac] #mm-shop #pa-current-panel{--pa-home-shift:-29%;--pa-home-strength:.64}
+#ql-persona-organizer[data-ui=night] #mm-shop #pa-current-panel{--pa-home-coat:57%;--pa-home-shift:-19%;--pa-home-strength:.49;--pa-home-mix:screen;--pa-home-ratio:1.5}
+#ql-persona-organizer[data-ui=ink] #mm-shop #pa-current-panel{--pa-home-coat:59%;--pa-home-shift:-30%;--pa-home-strength:.67;--pa-home-mix:normal}
+@container pa-home (min-width:616px){
+#ql-persona-organizer[data-ui=peach] #mm-shop #pa-current-panel{
+  --pa-home-coat:clamp(292px,61%,600px);--pa-home-offset:calc(11% - 244px);--pa-home-shift:calc(46px - 44%);--pa-home-strength:.67;
+  --pa-home-fade:linear-gradient(to right,transparent 10%,#0001 20%,#0008 51%,#000 73%,#000 84%,transparent 99%),linear-gradient(to bottom,#000 70%,#0005 91%,transparent 100%)
+}
+}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info{text-shadow:0 0 5px var(--pa-home-ground) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-info .pa-current-name{color:var(--pa-home-ink) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-photo{border-color:var(--pa-home-ground) !important;background:var(--pa-home-ground) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-photo:after{border-color:var(--pa-home-hairline) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .mm-minibtn{background:none !important;border:0 !important;box-shadow:none !important;color:var(--pa-home-accent) !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-section-title .mm-minibtn:hover{color:var(--pa-home-ink) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{scrollbar-color:var(--pa-home-hairline) transparent !important;scroll-snap-type:x proximity;scrollbar-width:thin !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card{scroll-snap-align:start}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card:before{background:var(--pa-home-chrome) !important;border-color:var(--pa-home-hairline) !important;box-shadow:0 2px 5px var(--pa-home-depth) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .mm-folder:before{background:var(--pa-home-accent) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .mm-folder:after{border-color:color-mix(in srgb,var(--pa-home-ground) 65%,transparent) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card[data-cover-style=sleeve] .pm-shelf-art{background:var(--pa-home-light) !important;border-color:var(--pa-home-ground) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card :is(.pm-shelf-index,.mm-fsmall strong){color:var(--pa-home-section-ink) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-more{background:none !important;box-shadow:none !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-more:hover{background:var(--pa-home-chrome) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-folder:hover{border-color:var(--pa-home-rose) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-folder.mm-current .mm-fname {color:var(--pa-folder-text,var(--pa-home-ink)) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-view-switch [data-gallery-view]:not([aria-pressed=true]){background:none !important;box-shadow:none !important}
+#ql-persona-organizer[data-ui] #mm-shop .mm-shelfhead .mm-minibtn{color:var(--pa-home-section-ink) !important;background:var(--pa-home-ground) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid .pm-carditem:not(.mm-picked,.pa-current-card){border-color:var(--pa-home-hairline) !important}
+@container pa-home (max-width:615px){
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel {
+ --pa-home-coat:clamp(192px,75%,286px);--pa-home-shift:-2%;--pa-home-strength:.77;
+ --pa-home-fade:linear-gradient(113deg,transparent 22%,#0001 41%,#0007 56%,#000e 76%,#000 91%),linear-gradient(180deg,#000 39%,#000e 55%,#0004 75%,transparent 88%);
+}
+#ql-persona-organizer[data-ui=cream] #mm-shop #pa-current-panel{--pa-home-coat:clamp(188px,73%,279px);--pa-home-shift:-3%;--pa-home-strength:.82}
+#ql-persona-organizer[data-ui=blue] #mm-shop #pa-current-panel{--pa-home-coat:clamp(168px,64%,255px);--pa-home-shift:-28%;--pa-home-strength:.66}
+#ql-persona-organizer[data-ui=night] #mm-shop #pa-current-panel{--pa-home-coat:clamp(168px,64%,255px);--pa-home-shift:0%;--pa-home-strength:.59}
+#ql-persona-organizer[data-ui=ink] #mm-shop #pa-current-panel{--pa-home-coat:clamp(178px,68%,263px);--pa-home-shift:-3%;--pa-home-strength:.71}
+#ql-persona-organizer[data-ui=peach] #mm-shop #pa-current-panel{--pa-home-strength:.84}
+#ql-persona-organizer[data-ui] #mm-shop .pa-current-buttons{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+#ql-persona-organizer[data-ui] #mm-shop .pa-gallery-search{min-width:0 !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders{--pa-home-cell:calc((100% - var(--pa-home-rail-gap)) / 2) !important}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card{min-width:0 !important}
+}
+@container pa-home (max-width:365px){
+#ql-persona-organizer[data-ui] #mm-shop #pa-current-panel{--pa-home-coat:70%;--pa-home-fade:linear-gradient(102deg,transparent 27%,#0001 43%,#0008 62%,#000 83%),linear-gradient(180deg,#000 50%,#000c 69%,transparent 95%)}
+}
+
+/* Match the settings chips without loading panel art in the picker. */
+#ql-persona-organizer[data-ui] .pa-ui-choice:not([data-ui-theme=custom],[data-ui-theme=system]) .pa-ui-sample {
+  --pa-ui-accent:var(--pa-home-accent);
+  --pa-ui-accent2:var(--pa-home-foil);
+  --pa-ui-soft:var(--pa-home-light);
+  --pa-ui-panel:var(--pa-home-ground);
+}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders::-webkit-scrollbar{height:5px}
+#ql-persona-organizer[data-ui] #mm-shop #mm-folders::-webkit-scrollbar-thumb{background:var(--pa-home-hairline);border-radius:6px}

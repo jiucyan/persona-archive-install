@@ -2,7 +2,7 @@
 
 ## 安装
 
-使用 v1.49.0 本地安装包时，请按下方 ZIP 步骤安装。使用 Git 安装已发布版本时，在 SillyTavern 1.18.0 打开「扩展 → 安装扩展」，粘贴[安装仓库地址](https://github.com/jiucyan/persona-archive-install.git)，按需选择已发布的版本分支。
+使用 v1.50.0 本地安装包时，请按下方 ZIP 步骤安装。使用 Git 安装已发布版本时，在 SillyTavern 1.18.0 打开「扩展 → 安装扩展」，粘贴[安装仓库地址](https://github.com/jiucyan/persona-archive-install.git)，按需选择已发布的版本分支。
 
 ### 手动安装 ZIP
 
