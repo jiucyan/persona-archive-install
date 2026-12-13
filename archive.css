@@ -252,10 +252,26 @@
 #ql-persona-organizer .pm-carditem{border-radius:4px!important;}
 #ql-persona-organizer .pm-card-stage{overflow:visible}
 #ql-persona-organizer .pm-card-turn{will-change:transform}
-#ql-persona-organizer .pm-hologram{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;mix-blend-mode:screen;background:conic-gradient(from 25deg at 52% 45%,transparent 5%,#94e1d180 12%,transparent 23%,#f7a0db63 39%,transparent 47%,#efd89071 55%,transparent 69%,#8da0e673 80%,transparent 90%);mask-image:linear-gradient(122deg,transparent 0,#000c 29%,transparent 48%,#000b 75%,transparent 100%);transition:opacity .2s}
-#ql-persona-organizer.pm-foil-on .pm-hologram{opacity:.28}
-/* The optional clear sleeve adds only reflected light, with no extra frame or change in size. */
-#ql-persona-organizer.pm-shell-on .pm-card-stage::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;z-index:20;background:linear-gradient(116deg,#ffffff52,transparent 10% 79%,#ffffff29 91%,transparent)}
+/* Soft film sits outside the print. Keep the opening just above the top edge. */
+#ql-persona-organizer.pm-shell-on .pm-card-stage::after{
+  content:"";position:absolute;inset:-3px -2px -2px;border-radius:3px;pointer-events:none;z-index:20;
+  box-shadow:0 0 0 1px #59658057,0 2px 3px #42475d1c,inset 0 0 0 1px #ffffffbb;
+  background:url("./themes/sleeve.svg") center / 100% 100% no-repeat;
+}
+/* A polished bevel, with a deeper lower edge casting a short shadow. */
+#ql-persona-organizer.pm-shell-on[data-sleeve-style="acrylic"] .pm-card-stage::after{
+  inset:-3px;border-radius:10px;
+  box-shadow:0 0 0 1px #65809387,0 2px 0 1px #91a3b68c,0 5px 6px #32445b38,
+    inset 1px 1px 0 #fffe,inset -1px -1px 0 #f3fcffff,
+    inset 0 0 0 3px #afc6d964,inset 0 0 0 4px #fff9,
+    inset 1px 2px 3px 3px #39486b5c,inset -1px -2px 2px 4px #a0b5cc55;
+  background:
+    radial-gradient(ellipse 36% 4px at 23% 3px,#fff 15%,transparent),
+    radial-gradient(ellipse 4px 32% at right 3px bottom 24%,#fff 20%,transparent),
+    linear-gradient(115deg,#fffa,transparent 8%,#fff3 13%,transparent 13.5% 85%,#fff3 85.5%,transparent 93%,#fffa),
+    linear-gradient(90deg,#8699b562,#fff8 2px,transparent 6px calc(100% - 6px),#eefaffb3 calc(100% - 2px),#66779680),
+    linear-gradient(#ecfbffd6,transparent 6px calc(100% - 7px),#5f708945 calc(100% - 4px),#fff9);
+}
 
 #ql-persona-organizer .pm-carditem[data-design="catalog"]{--pc-bg:#55454b;--pc-light:#f7eeee;--pc-a:#f3e5e6;--pc-matte:#96818c;--pc-ink:#fdf5f0!important}
 #ql-persona-organizer .pm-carditem[data-design="catalog"] .pm-front{background:#2d242b!important;color:#fff!important;border-radius:5px!important}
@@ -447,14 +463,13 @@
   #ql-personamart-v5-dialog .pm-theme-check{font-size:14px;opacity:0;color:#a06c80;margin-right:6px}
   #ql-personamart-v5-dialog .pm-theme-choice[aria-checked="true"] .pm-theme-check{opacity:1}
   #ql-personamart-v5-dialog .pm-settings-subtitle{font:600 11px/1.5 'Microsoft YaHei',sans-serif;color:#63545a;margin:16px 0 8px;letter-spacing:.06em;padding-top:14px;border-top:1px solid #d8c9cd}
-  #ql-personamart-v5-dialog .pm-card-effects{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #ql-personamart-v5-dialog .pm-card-effects{display:grid;gap:12px}
   #ql-personamart-v5-dialog .pm-effect-choice{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fdf9f6!important;border:1px solid #d9cacf!important;border-radius:3px!important;box-shadow:none!important;padding:9px 10px!important;text-align:left!important;color:#58464f!important;font-size:11px!important}
   #ql-personamart-v5-dialog .pm-effect-choice[aria-pressed="true"]{border-color:#ab7d90!important;background:#f3e8ec!important}
   #ql-personamart-v5-dialog .pm-effect-switch{position:relative;width:28px;height:16px;border-radius:30px;background:#cfc4c7;flex:none;transition:background .18s}
   #ql-personamart-v5-dialog .pm-effect-switch:after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;background:white;border-radius:50%;transition:transform .18s;box-shadow:0 1px 2px #5553}
   #ql-personamart-v5-dialog .pm-effect-choice[aria-pressed="true"] .pm-effect-switch{background:#9e6e81}
   #ql-personamart-v5-dialog .pm-effect-choice[aria-pressed="true"] .pm-effect-switch:after{transform:translateX(12px)}
-  @media(max-width:380px){#ql-personamart-v5-dialog .pm-card-effects{grid-template-columns:1fr}}
 
   #ql-persona-organizer .pm-carditem{position:relative!important}
   #ql-persona-organizer .pm-card-more{position:absolute;right:8px;bottom:9px;z-index:23;display:grid;place-items:center;width:33px;height:33px;min-height:33px;padding:0!important;border:1px solid #b59aa6bd!important;border-radius:6px!important;background:#fdf7f1e8!important;color:#75505f!important;font:700 21px/1 Arial,sans-serif!important;letter-spacing:1px;box-shadow:0 1px 5px #6b51502d!important;touch-action:manipulation;backdrop-filter:blur(4px)}
@@ -582,53 +597,172 @@
   @media(max-width:420px){#ql-persona-organizer .mm-head{padding:11px!important}#ql-persona-organizer .mm-heading{font-size:18px!important}#ql-persona-organizer .pm-shelf-card{flex-basis:176px!important;width:176px!important;min-width:176px!important;max-width:176px!important}#ql-persona-organizer .mm-row .mm-btn{padding:7px 8px!important}}
 
 #ql-persona-organizer .pm-front{isolation:isolate!important}
-#ql-persona-organizer .pm-hologram{
-  position:absolute!important;inset:0!important;pointer-events:none!important;z-index:8!important;
-  border-radius:inherit!important;overflow:hidden!important;display:block!important;
-  opacity:0!important;transition:opacity .28s ease!important;
-  mix-blend-mode:normal!important;mask-image:none!important;-webkit-mask-image:none!important;background:none!important;
+/* The foil is printed inside the front edge, independently of the clear sleeve. */
+#ql-persona-organizer .pm-hologram{display:none}
+#ql-persona-organizer.pm-foil-on .pm-hologram{
+  display:block;position:absolute;inset:0;z-index:8;pointer-events:none;
+  border-radius:inherit;overflow:hidden;
 }
-#ql-persona-organizer.pm-foil-on .pm-front .pm-hologram{opacity:1!important}
-#ql-persona-organizer .pm-hologram::before,
-#ql-persona-organizer .pm-hologram::after{content:'';position:absolute;inset:-12%;pointer-events:none}
-#ql-persona-organizer .pm-hologram::before{
-  background-image:
-   radial-gradient(ellipse 60% 53% at var(--foil-x,52%) var(--foil-y,43%),rgba(255,255,255,.48),transparent 85%),
-   repeating-linear-gradient(112deg,
-     rgba(255,126,182,.66) 0%,rgba(255,194,226,.35) 5%,
-     rgba(255,224,154,.46) 10%,rgba(146,236,213,.64) 16%,
-     rgba(126,196,255,.63) 22%,rgba(185,159,251,.61) 28%,
-     rgba(255,146,201,.59) 34%);
-  background-size:100% 100%, 160% 180%;
-  background-position:center, var(--foil-x,48%) var(--foil-y,50%);
+#ql-persona-organizer.pm-foil-on .pm-hologram::before{
+  content:"";position:absolute;inset:0;opacity:var(--pa-foil-tint);
+  -webkit-mask-image:var(--pa-foil-fade);mask-image:var(--pa-foil-fade);
+}
+#ql-persona-organizer.pm-foil-on .pm-front::after{
+  content:"";position:absolute;pointer-events:none;z-index:11;opacity:var(--pa-foil-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+}
+
+/* Classic rainbow carries forward the original spectrum, sweep and strengths. */
+#ql-persona-organizer.pm-foil-on[data-foil-style="classic"]{
+  --pa-foil-tint:.66;--pa-foil-rim:1;--pa-foil-sweep:.48;
+  --pa-foil-fade:radial-gradient(ellipse 72% 69% at 50% 45%,transparent 47%,#0008 75%,#000 98%);
+}
+#ql-persona-organizer.pm-foil-on[data-foil-style="classic"][data-foil-strength="soft"]{
+  --pa-foil-tint:.33;--pa-foil-rim:.62;--pa-foil-sweep:.20;
+}
+#ql-persona-organizer.pm-foil-on[data-foil-style="classic"] .pm-front::after{
+  inset:5px;border-radius:5px;border:2px solid transparent;
+  background:conic-gradient(from 32deg,#f6b4dd,#afc8f5,#9feada,#f7d4a1,#cab4fa,#f6b4dd) border-box;
+  box-shadow:0 0 3px #dfb5da5c,inset 0 0 3px #e9c2e65c;
+}
+#ql-persona-organizer.pm-foil-on[data-foil-style="classic"] .pm-hologram::before{
+  background:conic-gradient(from 18deg,#f9bfd058,#a7e9e254,#a8c6fb66,#efccfa58,#ffe7af62,#bfeedd55,#f4b8dc58);
   mix-blend-mode:screen;
-  opacity:.62;
-  -webkit-mask-image:linear-gradient(132deg,transparent 2%,#0009 23%,#000 52%,#0009 78%,transparent 100%);
-  mask-image:linear-gradient(132deg,transparent 2%,#0009 23%,#000 52%,#0009 78%,transparent 100%);
-  filter:hue-rotate(0deg);
-  animation:pa-foil-color 12s linear infinite alternate;
 }
-#ql-persona-organizer .pm-hologram::after{
-  inset:-45% -90%;width:65%;height:195%;
-  background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.06) 17%,rgba(255,255,255,.88) 48%,rgba(255,255,255,.22) 62%,transparent 100%);
-  transform:rotate(17deg) translateX(-240%);
-  mix-blend-mode:screen;opacity:.8;
-  animation:pa-foil-sweep 7.5s cubic-bezier(.4,0,.4,1) infinite;
+#ql-persona-organizer.pm-foil-on[data-foil-style="classic"] .pm-hologram::after{
+  content:"";position:absolute;inset:-60% -25%;width:27%;height:190%;opacity:var(--pa-foil-sweep);
+  background:linear-gradient(90deg,transparent,#ffffff88 43%,#fffad2a1 50%,#ffffff70 57%,transparent);
+  mix-blend-mode:screen;transform:rotate(24deg) translateX(-220%);
+  animation:pa-foil-soft-sweep 9s ease-in-out infinite;
 }
-#ql-persona-organizer.pm-foil-on[data-foil-strength="soft"] .pm-hologram::before{opacity:.25}
-#ql-persona-organizer.pm-foil-on[data-foil-strength="soft"] .pm-hologram::after{opacity:.27}
-#ql-persona-organizer.pm-foil-on[data-foil-strength="vivid"] .pm-hologram::before{opacity:.70}
-#ql-persona-organizer.pm-foil-on[data-foil-strength="vivid"] .pm-hologram::after{opacity:.78}
-#ql-persona-organizer.pm-foil-on .pm-card-stage.pm-foil-active .pm-hologram::before{opacity:.92;filter:saturate(1.35) contrast(1.08)}
-#ql-persona-organizer.pm-foil-on .pm-card-stage.pm-foil-active .pm-hologram::after{opacity:.95;animation-duration:3s}
-#ql-persona-organizer .pm-foil-levels{grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:5px 3px 4px;font-size:12px;color:#8d7880}
-#ql-persona-organizer .pm-foil-levels button,#ql-personamart-v5-dialog .pm-foil-levels button{border:1px solid #d2bdc6!important;background:#fbf7f7!important;color:#69515d!important;padding:6px 13px!important;border-radius:5px!important;min-height:31px!important}
-#ql-persona-organizer .pm-foil-levels button[aria-pressed="true"],#ql-personamart-v5-dialog .pm-foil-levels button[aria-pressed="true"]{border-color:#9e6b83!important;background:#e9d7df!important;color:#5a3c4b!important}
-@keyframes pa-foil-color{0%{filter:hue-rotate(-18deg)}100%{filter:hue-rotate(24deg)}}
-@keyframes pa-foil-sweep{0%,12%{transform:rotate(17deg) translateX(-240%)}48%,100%{transform:rotate(17deg) translateX(560%)}}
+#ql-persona-organizer.pm-foil-on[data-foil-style="classic"] .pm-foil-active{
+  --pa-foil-tint:.76;--pa-foil-sweep:.57;
+}
+@keyframes pa-foil-soft-sweep{
+  0%,20%{transform:rotate(24deg) translateX(-250%)}
+  60%,100%{transform:rotate(24deg) translateX(650%)}
+}
 @media(prefers-reduced-motion:reduce){
- #ql-persona-organizer .pm-hologram::before,#ql-persona-organizer .pm-hologram::after{animation:none!important}
- #ql-persona-organizer .pm-hologram::after{transform:rotate(17deg) translateX(35%);opacity:.17!important}
+  #ql-persona-organizer .pm-hologram::after{animation:none!important}
+}
+
+/* Patterned films share the same edge falloff and motion. */
+#ql-persona-organizer.pm-foil-on:not([data-foil-style="classic"]){
+  --pa-foil-light:1;
+  --pa-foil-texture:url("./themes/foil.svg");
+  --pa-foil-rim:1;
+  --pa-foil-line:1.5px;
+  --pa-foil-tint:.56;
+  --pa-foil-color:repeating-linear-gradient(118deg,
+    #c584e4 0%,#ffd9ed 5%,#fffde5 8%,#f5a986 12%,#f8f4b8 15%,
+    #67dbcb 21%,#dafbff 26%,#85a8ed 31%,#c584e4 38%);
+  --pa-foil-fade:radial-gradient(ellipse 68% 61% at 50% 46%,transparent 52%,#0004 72%,#000 100%);
+}
+#ql-persona-organizer.pm-foil-on:not([data-foil-style="classic"])[data-foil-strength="soft"]{
+  --pa-foil-light:.55;
+  --pa-foil-rim:.76;
+  --pa-foil-line:1px;
+  --pa-foil-tint:.36;
+}
+#ql-persona-organizer.pm-foil-on[data-foil-style="ice"]{
+  --pa-foil-texture:url("./themes/ice.svg");
+  --pa-foil-color:repeating-linear-gradient(128deg,#85bcf9,#fff 6%,#a5e8eb 10%,#d2b0f6 17%,#fff3dc 22%,#85bcf9 30%);
+}
+#ql-persona-organizer.pm-foil-on[data-foil-style="heart"]{
+  --pa-foil-texture:url("./themes/heart.svg");
+  --pa-foil-color:repeating-linear-gradient(115deg,#f6a7c3,#ffeed0 6%,#ffd6f2 12%,#b7beff 20%,#f6a7c3 28%);
+}
+/* Ease off the pattern where the lower title and edition number are printed. */
+#ql-persona-organizer.pm-foil-on:is([data-foil-style="heart"],[data-foil-style="ice"]) .pm-hologram{
+  --pa-print-fade:linear-gradient(#000 66%,#0008 78% 90%,#000 100%);
+  -webkit-mask-image:var(--pa-print-fade);mask-image:var(--pa-print-fade);
+}
+#ql-persona-organizer.pm-foil-on:not([data-foil-style="classic"]) .pm-front::after{
+  inset:4px;padding:var(--pa-foil-line);border-radius:4px;
+  background:linear-gradient(115deg,transparent 26%,#fff 28%,transparent 31% 65%,#fffc 68%,transparent 74%),
+    var(--pa-foil-color);
+}
+#ql-persona-organizer.pm-foil-on:not([data-foil-style="classic"]) .pm-hologram{
+  opacity:var(--pa-foil-light);
+  background:var(--pa-foil-texture) center / 100% 100% no-repeat;
+}
+#ql-persona-organizer.pm-foil-on:not([data-foil-style="classic"]) .pm-hologram::before{
+  background:repeating-linear-gradient(118deg,#fff5 0,transparent 1px 3px),var(--pa-foil-color);
+  background-size:auto,144% 144%;
+  background-position:center,50% 50%;
+}
+@media (min-width:601px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #ql-persona-organizer.pm-foil-on:not([data-foil-style="classic"]):not(.pm-lite-on) .pm-foil-active .pm-hologram::before{
+    background-position:center,var(--foil-x,50%) var(--foil-y,50%);opacity:.64;
+  }
+  #ql-persona-organizer.pm-foil-on:not([data-foil-style="classic"]):not(.pm-lite-on) .pm-card-turn:not(.pm-is-flipped) .pm-hologram::after{
+    content:"";position:absolute;top:-40%;left:0;width:46%;height:180%;
+    background:linear-gradient(90deg,transparent,#affaff26 34%,#fff9 47%,#fff7ce52 50%,#fface838 57%,transparent 83%);
+    animation:pa-foil-sweep 10s ease-in-out infinite;
+  }
+}
+@keyframes pa-foil-sweep{
+  0%,18%{transform:translateX(-280%) rotate(25deg)}
+  58%,100%{transform:translateX(410%) rotate(25deg)}
+}
+
+#ql-persona-organizer .pa-effect-group{display:grid;gap:8px;min-width:0}
+#ql-persona-organizer .pa-effect-group+.pa-effect-group{padding-top:10px;border-top:1px solid var(--pa-ui-line)}
+#ql-persona-organizer .pa-effect-head{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  color:var(--pa-ui-text);font-size:12px;
+}
+#ql-persona-organizer[data-ui] #ql-personamart-v5-dialog .pm-card-effects .pa-effect-head .pm-effect-choice{
+  background:transparent!important;border:0!important;padding:3px 1px 3px 6px!important;
+  color:var(--pa-ui-sub)!important;min-height:28px;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pm-card-effects [aria-pressed="true"] .pm-effect-switch{background:var(--pa-ui-accent)}
+#ql-persona-organizer #ql-personamart-v5-dialog .pm-card-effects .pm-effect-switch::after{background:var(--pa-ui-on,#fff)}
+#ql-persona-organizer #ql-personamart-v5-dialog [data-card-effect="goldFoil"] span:first-child::before{
+  content:"";display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;
+  border-radius:50%;background:linear-gradient(122deg,#a66e29,#fff5b6 42%,#d6a441 60%,#966120);
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pm-foil-levels{
+  grid-column:1/-1;display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));
+  align-items:center;gap:7px;color:var(--pa-ui-sub);font-size:12px;
+}
+#ql-persona-organizer #ql-personamart-v5-dialog .pm-foil-styles{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ql-persona-organizer #ql-personamart-v5-dialog .pm-foil-levels button{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:34px;
+  font-size:12px!important;padding:6px 3px!important;border-radius:5px!important;
+  color:var(--pa-ui-text)!important;background:var(--pa-ui-raised)!important;border:1px solid var(--pa-ui-line)!important;
+}
+#ql-persona-organizer[data-ui] #ql-personamart-v5-dialog .pm-card-effects .pm-foil-levels button[aria-pressed="true"]{
+  border-color:var(--pa-ui-accent)!important;background:var(--pa-ui-soft)!important;font-weight:600!important;
+}
+#ql-persona-organizer .pa-foil-sample{
+  flex:none;width:21px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px #49375621;
+  background:linear-gradient(115deg,#f9aacf,#ffe6a5,#9aeacb,#94ccfb,#d09aef);
+}
+#ql-persona-organizer [data-foil-style="pearl"]>.pa-foil-sample{
+  background:radial-gradient(circle at 27% 36%,white 1px,transparent 2px),
+    radial-gradient(circle at 70% 69%,white 1px,transparent 1.8px),
+    linear-gradient(120deg,#bea4e7,#ffdae7 40%,#fffcea,#83d3d1);
+}
+#ql-persona-organizer [data-foil-style="ice"]>.pa-foil-sample{
+  background:conic-gradient(from 23deg at 35% 54%,#aeaff5,#defcff 17%,#84dce8 17% 31%,#ecedff 31% 46%,#8eaff0 46% 75%,#eec1f8 75% 91%,#bbfaff 91%);
+}
+#ql-persona-organizer [data-foil-style="heart"]>.pa-foil-sample{
+  background:linear-gradient(110deg,#f899bc,#fdceff 49%,#b4bdff);display:grid;place-items:center;
+}
+#ql-persona-organizer [data-foil-style="heart"]>.pa-foil-sample::after{content:"♥";font:11px/1 Arial;color:white;text-shadow:0 1px 2px #b24b8d88}
+#ql-persona-organizer [data-sleeve-style]>.pa-foil-sample{
+  background:linear-gradient(128deg,#bac7de,#fff 28%,#d2ddf0 32%,#eafaff 70%,#b5c5e2);border:1px solid #9faec5;
+}
+#ql-persona-organizer [data-sleeve-style="acrylic"]>.pa-foil-sample{
+  box-shadow:0 2px 0 #8198ae,inset 0 0 0 1px #fff,inset 0 0 3px 2px #96b8c5;
+}
+@media(max-width:380px){
+  #ql-persona-organizer #ql-personamart-v5-dialog .pm-foil-levels{gap:5px}
+  #ql-persona-organizer .pa-foil-sample{width:15px;height:12px}
 }
 
 #ql-personamart-v5-dialog{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none!important;z-index:2147483600!important;align-items:flex-end!important;justify-content:center!important;padding:8px!important}
@@ -638,7 +772,6 @@
 #ql-personamart-v5-dialog .mm-modalbody{background:#fffaf8!important;color:#3e3339!important}
 #ql-personamart-v5-dialog .mm-modalhead,#ql-personamart-v5-dialog .mm-modalfoot{background:#fbf5f5!important}
 @media(max-width:470px){#ql-personamart-v5-dialog{padding:0 5px 4px!important}#ql-personamart-v5-dialog .mm-window{max-height:77dvh!important;border-radius:8px 8px 6px 6px!important}}
-@media(max-width:600px){#ql-persona-organizer .pm-hologram::after{animation-duration:12s!important}}
 
   #ql-persona-organizer #ql-personamart-v5-dialog{
     position:fixed!important;inset:auto!important;left:var(--pa-sheet-left,8px)!important;right:auto!important;
@@ -685,24 +818,6 @@
     #ql-persona-organizer #ql-personamart-v5-dialog[data-mode="card-menu"] .mm-window{max-height:min(62dvh,430px)!important}
   }
   @media(prefers-reduced-motion:reduce){#ql-persona-organizer #ql-personamart-v5-dialog .mm-window{animation:none!important}}
-
-  #ql-persona-organizer .pm-hologram{mix-blend-mode:normal!important;opacity:0!important;background:none!important}
-  #ql-persona-organizer.pm-foil-on .pm-hologram{opacity:1!important}
-  #ql-persona-organizer .pm-hologram::before{inset:0!important;background:conic-gradient(from 18deg at 50% 50%,#f9bfd058,#a7e9e254,#a8c6fb66,#efccfa58,#ffe7af62,#bfeedd55,#f4b8dc58)!important;background-size:100% 100%!important;filter:none!important;animation:pa-foil-tilt 8s ease-in-out infinite alternate!important;mix-blend-mode:screen!important;-webkit-mask-image:radial-gradient(ellipse 72% 69% at 50% 45%,transparent 47%,#0008 75%,#000 98%)!important;mask-image:radial-gradient(ellipse 72% 69% at 50% 45%,transparent 47%,#0008 75%,#000 98%)!important}
-  #ql-persona-organizer .pm-hologram::after{inset:-60% -25%!important;width:27%!important;height:190%!important;opacity:.3!important;background:linear-gradient(90deg,transparent,#ffffff88 43%,#fffad2a1 50%,#ffffff70 57%,transparent)!important;transform:rotate(24deg) translateX(-220%)!important;animation:pa-foil-soft-sweep 9s ease-in-out infinite!important;mix-blend-mode:screen!important}
-  #ql-persona-organizer.pm-foil-on[data-foil-strength="soft"] .pm-hologram::before{opacity:.33!important}
-  #ql-persona-organizer.pm-foil-on[data-foil-strength="vivid"] .pm-hologram::before{opacity:.66!important}
-  #ql-persona-organizer.pm-foil-on[data-foil-strength="soft"] .pm-hologram::after{opacity:.20!important}
-  #ql-persona-organizer.pm-foil-on[data-foil-strength="vivid"] .pm-hologram::after{opacity:.48!important}
-  #ql-persona-organizer.pm-foil-on .pm-card-stage.pm-foil-active .pm-hologram::before{opacity:.76!important;filter:none!important}
-  #ql-persona-organizer.pm-foil-on .pm-card-stage.pm-foil-active .pm-hologram::after{opacity:.57!important}
-
-  #ql-persona-organizer.pm-foil-on .pm-front::after{content:'';position:absolute;border-radius:5px;inset:5px!important;z-index:11!important;border:2px solid transparent!important;background:conic-gradient(from 32deg,#f6b4dd,#afc8f5,#9feada,#f7d4a1,#cab4fa,#f6b4dd) border-box!important;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;mask-composite:exclude!important;box-shadow:0 0 3px #dfb5da5c,inset 0 0 3px #e9c2e65c!important;pointer-events:none!important}
-  #ql-persona-organizer.pm-foil-on[data-foil-strength="soft"] .pm-front::after{opacity:.62!important}
-  #ql-persona-organizer.pm-foil-on[data-foil-strength="vivid"] .pm-front::after{opacity:1!important}
-  @keyframes pa-foil-soft-sweep{0%,20%{transform:rotate(24deg) translateX(-250%)}60%,100%{transform:rotate(24deg) translateX(650%)}}
-  @keyframes pa-foil-tilt{from{filter:hue-rotate(-12deg)}to{filter:hue-rotate(18deg)}}
-  @media(prefers-reduced-motion:reduce){#ql-persona-organizer .pm-hologram::before,#ql-persona-organizer .pm-hologram::after{animation:none!important}}
 
 #ql-persona-organizer .pm-front .pa-variant-head,
 #ql-persona-organizer .pm-front .pa-variant-foot,
@@ -1379,16 +1494,14 @@
   border:0!important;border-radius:0!important;background:transparent!important;
   box-shadow:none!important;
 }
-#ql-persona-organizer .pm-carditem[data-design="editorial"] .pm-card-stage::after {
-  content:none!important;
-}
 #ql-persona-organizer .pm-carditem[data-design="editorial"] .pm-face {
   border-radius:0!important;box-shadow:none!important;color:var(--pc-ink)!important;
 }
 #ql-persona-organizer .pm-carditem[data-design="editorial"] .pm-front {
   background:#f8f8f6!important;border:1px solid #e6e5e2!important;isolation:isolate;
 }
-#ql-persona-organizer .pm-carditem[data-design="editorial"] .pm-front::after {
+#ql-persona-organizer[data-foil-style="classic"] .pm-carditem[data-design="editorial"] .pm-front::after,
+#ql-persona-organizer[data-foil-style="classic"] .pm-carditem[data-design="editorial"] .pm-hologram {
   display:none!important;
 }
 #ql-persona-organizer .pm-carditem[data-design="editorial"] .pm-bg {
@@ -1444,7 +1557,7 @@
   box-shadow:none!important;
 }
 #ql-persona-organizer .pm-carditem[data-design="editorial"] .pm-cut-photo::before {content:none!important}
-#ql-persona-organizer .pm-carditem[data-design="editorial"] :is(.pm-tape,.pm-sparkle-a,.pm-sparkle-b,.pm-star,.pm-arc,.pm-paperstamp,.pa-variant-seal,.pm-hologram) {
+#ql-persona-organizer .pm-carditem[data-design="editorial"] :is(.pm-tape,.pm-sparkle-a,.pm-sparkle-b,.pm-star,.pm-arc,.pm-paperstamp,.pa-variant-seal) {
   display:none!important;
 }
 #ql-persona-organizer .pm-carditem[data-design="editorial"] .pm-frame {
@@ -1780,6 +1893,34 @@
   opacity:var(--pa-photo-filter-opacity,0);
 }
 #ql-persona-organizer [data-decor-compare="1"] .pa-photo-filter {opacity:0}
+
+/* Metallic ink stays on the lettering. The underlying custom colours remain intact. */
+#ql-persona-organizer.pa-gold-on .pm-carditem{
+  --pa-gold-ink:linear-gradient(117deg,#683812 2%,#995a12 16%,#edc679 23%,#7d430d 33%,#af6f20 55%,#f4ca70 62%,#824b10 76%,#613309);
+}
+#ql-persona-organizer.pa-gold-on .pm-carditem:is([data-design="hybrid"],[data-design="gamebox"]),
+#ql-persona-organizer.pa-gold-on .pm-carditem[data-design="store"] .pm-chinese{
+  --pa-gold-ink:linear-gradient(117deg,#d69945 2%,#ffe9a2 16%,#fffbd8 23%,#c7872e 33%,#ffe798 55%,#fffbe0 62%,#d8a150 76%,#ffecb3);
+}
+@supports (background-clip:text) or (-webkit-background-clip:text){
+  #ql-persona-organizer.pa-gold-on[data-ui] .pm-carditem[data-design][data-text-position] :is(.pm-chinese,.pm-script,.pm-back-title,.pa-gamebox-story-title,.pm-back-star,.pm-arc){
+    background:var(--pa-gold-ink) !important;
+    -webkit-background-clip:text!important;background-clip:text!important;
+    -webkit-text-fill-color:transparent!important;color:transparent!important;
+    text-shadow:none!important;-webkit-text-stroke:.25px #683508a8;
+  }
+  #ql-persona-organizer.pa-gold-on .pm-carditem[data-design="store"] .pm-chinese{
+    filter:drop-shadow(0 1px 1px #4c2404dc);-webkit-text-stroke:.35px #713b0e;
+  }
+}
+#ql-persona-organizer.pa-gold-on .pm-carditem[data-design] .pm-back-head{
+  color:#ac792e!important;border-bottom-color:#bf944c9c!important;
+}
+/* Recolour LUNE's original engraved paths, including on the reverse. */
+#ql-persona-organizer.pa-gold-on .pa-lune-art [id$="-debossInk"] stop{stop-color:#8c5316}
+#ql-persona-organizer.pa-gold-on .pa-lune-art [id$="-debossInk"] stop:nth-child(2){stop-color:#edbd62}
+#ql-persona-organizer.pa-gold-on .pa-lune-art [id$="-debossInk"] stop:nth-child(3){stop-color:#ae751e}
+#ql-persona-organizer.pa-gold-on .pa-lune-art :is([data-print-replacement="frontTitle"],[data-print-replacement="backDear"],[data-print-replacement="backMoon"]){fill:#b77e2e}
 
 /* v1.27 interface palettes: layered stationery, independent from card faces. */
 #ql-persona-organizer[data-ui],#ql-persona-organizer[data-ui="cream"],#ql-persona-organizer [data-ui-theme="cream"]{--pa-ui-bg:#f3eeee;--pa-ui-panel:#fffbf9;--pa-ui-raised:#fffcfa;--pa-ui-field:#fffdfc;--pa-ui-soft:#eddee6;--pa-ui-text:#443b45;--pa-ui-sub:#786773;--pa-ui-line:#d6c3cd;--pa-ui-accent:#916c83;--pa-ui-accent2:#536f62;--pa-ui-on:#fffafc;--pa-ui-danger:#a83d51;--pa-ui-shadow:#583d4c17}
@@ -3070,7 +3211,6 @@
   aspect-ratio:.614!important;height:auto!important;min-height:0!important;
   border:0!important;border-radius:3px!important;background:none!important;box-shadow:none!important;
 }
-#ql-persona-organizer .pm-carditem[data-design="gamebox"] .pm-card-stage::after {content:none!important}
 /* Both faces fill their grid tiles. Scale the case by the ratio of their aspect ratios. */
 #ql-persona-organizer #mm-grid .pm-carditem[data-design="gamebox"] {
   width:calc(100% * .614 / .716)!important;
@@ -3080,7 +3220,7 @@
   border-radius:3px!important;box-shadow:none!important;overflow:hidden!important;
 }
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] .pm-front {background:#d8d6d5!important;isolation:isolate}
-#ql-persona-organizer .pm-carditem[data-design="gamebox"] .pm-front::after {display:none!important}
+#ql-persona-organizer[data-foil-style="classic"] .pm-carditem[data-design="gamebox"] .pm-front::after {display:none!important}
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] :is(.pm-bg,.pm-paper,.pm-tape,.pm-sparkle-a,.pm-sparkle-b,.pm-sideline,.pm-star,.pm-arc,.pm-edition,.pm-sticker,.pm-index,.pm-paperstamp,.pm-edition-line,.pa-variant-head,.pa-variant-foot,.pa-variant-seal) {display:none!important}
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] .pm-cut-photo {
   display:block!important;inset:0!important;width:100%!important;height:100%!important;
@@ -4330,6 +4470,9 @@
 }
 #ql-persona-organizer[data-ui] #mm-shop #mm-grid > .pm-carditem.mm-picked{
  outline:2px solid var(--pa-home-accent) !important;outline-offset:1px !important
+}
+#ql-persona-organizer[data-ui].pm-shell-on #mm-shop #mm-grid > .pm-carditem.mm-picked{
+ outline-offset:3px !important
 }
 #ql-persona-organizer[data-ui] #mm-shop #mm-grid > .pm-carditem .pa-current-mark{top:0;right:0}
 #ql-persona-organizer[data-ui].pa-is-organizing #mm-shop #mm-grid > .pm-carditem .pa-current-mark{

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" preserveAspectRatio="none">
+  <defs>
+    <!-- Each impression has a faint bevel and a sharp sliver of reflected light. -->
+    <linearGradient id="bevel" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fff" stop-opacity=".88"/>
+      <stop offset=".48" stop-color="#fff6fb" stop-opacity=".34"/>
+      <stop offset=".64" stop-color="#a3e6ff" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#c88ae0" stop-opacity=".7"/>
+    </linearGradient>
+    <g id="press">
+      <path d="M0-2.55C-1.8-6-6-5.1-6-1.65C-6 .8-3.15 3.1 0 5.45C3.15 3.1 6 .8 6-1.65C6-5.1 1.8-6 0-2.55Z"
+            stroke="url(#bevel)" stroke-width=".65" stroke-linejoin="round"/>
+      <path d="M-5.3-1.15Q-5.6-4.35-2.4-3.9Q-4.4-3.35-5.3-1.15M.35 4.4Q3.35 1.45 5.1-.6Q4.6 1.65.35 4.4" fill="white" opacity=".74"/>
+    </g>
+    <linearGradient id="blush" x1=".12" y1=".15" x2=".92" y2=".69">
+      <stop stop-color="#a793ff" stop-opacity=".44"/>
+      <stop offset=".28" stop-color="#ff99da" stop-opacity=".54"/>
+      <stop offset=".44" stop-color="white" stop-opacity=".76"/>
+      <stop offset=".51" stop-color="#ffefb2" stop-opacity=".22"/>
+      <stop offset=".9" stop-color="#ff9bc0" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1=".1" y1=".2" x2=".88" y2=".78">
+      <stop stop-color="#f9b6ff" stop-opacity=".34"/>
+      <stop offset=".42" stop-color="#aab1ff" stop-opacity=".2"/>
+      <stop offset=".56" stop-color="#74e7fc" stop-opacity=".55"/>
+      <stop offset=".63" stop-color="#f2ffff" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#b5ffcf" stop-opacity=".25"/>
+    </linearGradient>
+    <pattern id="hearts" patternUnits="userSpaceOnUse" width="68" height="60">
+      <use href="#press" x="8" y="8" fill="url(#blush)" opacity=".9"/>
+      <use href="#press" x="42" y="8" fill="url(#aqua)" opacity=".72"/>
+      <use href="#press" x="25" y="23" fill="url(#aqua)"/>
+      <use href="#press" x="59" y="23" fill="url(#blush)" opacity=".56"/>
+      <use href="#press" x="8" y="38" fill="url(#aqua)" opacity=".6"/>
+      <use href="#press" x="42" y="38" fill="url(#blush)" opacity=".82"/>
+      <use href="#press" x="25" y="53" fill="url(#blush)" opacity=".68"/>
+      <use href="#press" x="59" y="53" fill="url(#aqua)" opacity=".94"/>
+    </pattern>
+    <radialGradient id="falloff" cy=".4" r=".59">
+      <stop stop-color="white" stop-opacity=".035"/>
+      <stop offset=".33" stop-color="white" stop-opacity=".07"/>
+      <stop offset=".57" stop-color="white" stop-opacity=".37"/>
+      <stop offset=".83" stop-color="white" stop-opacity=".92"/>
+      <stop offset="1" stop-color="white"/>
+    </radialGradient>
+    <mask id="portrait">
+      <rect width="200" height="280" fill="url(#falloff)"/>
+    </mask>
+  </defs>
+  <rect width="200" height="280" fill="url(#hearts)" mask="url(#portrait)"/>
+</svg>

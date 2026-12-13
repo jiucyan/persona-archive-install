@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="lip">
+      <stop stop-color="#fff" stop-opacity=".3"/>
+      <stop offset=".16" stop-color="#fff" stop-opacity=".94"/>
+      <stop offset=".48" stop-color="#becada" stop-opacity=".25"/>
+      <stop offset=".76" stop-color="#fff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".2"/>
+    </linearGradient>
+    <linearGradient id="glint" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".35" stop-color="white" stop-opacity=".66"/>
+      <stop offset=".56" stop-color="white" stop-opacity=".23"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fold">
+      <stop stop-color="#525b75" stop-opacity=".07"/>
+      <stop offset=".14" stop-color="#fff" stop-opacity=".41"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wave" x1=".15" y1="0" x2=".55" y2=".94">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".38" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset=".68" stop-color="#fff" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- The open end bows slightly. Only the sides and bottom are sealed. -->
+  <path d="M1 1H199V279H1Z" fill="none" stroke="url(#lip)" stroke-width="1.5"/>
+  <path d="M1.7 3V277Q1.7 278.3 3 278.3H197Q198.3 278.3 198.3 277V3" fill="none" stroke="#545975" stroke-opacity=".32" stroke-width=".65"/>
+  <path d="M0 1.6Q33 .8 72 2T148 2T200 1.6V3Q169 2 134 3T72 3.5T0 3Z" fill="url(#lip)"/>
+  <path d="M0 3Q37 2.1 77 3.6T157 3T200 3" fill="none" stroke="#545975" stroke-opacity=".26" stroke-width=".6"/>
+  <!-- Soft folds gather near the seams. Leave the centre clear. -->
+  <path d="M3 7C17 48 1 73 6 112S14 176 3 203C12 168 28 136 18 104S32 20 45 0Z" fill="url(#fold)"/>
+  <path d="M12 4C22 28 8 61 12 92C10 62 27 24 28 0Z" fill="url(#glint)" opacity=".78"/>
+  <path d="M4 5C29 26 59 6 109 5C67 10 33 37 4 5" fill="url(#wave)"/>
+  <path d="M3 104C4 118 11 132 6 166L4 186C7 141 2 140 3 104" fill="url(#glint)"/>
+  <g transform="translate(200 280) rotate(180)">
+    <path d="M2 6Q16 37 5 68T7 153C-1 117 29 80 20 59T36 0Z" fill="url(#fold)"/>
+    <path d="M6 14Q14 38 9 61T4 115C4 92 23 62 16 43Z" fill="url(#glint)"/>
+    <path d="M0 0C41 44 74 -16 129 20C76 -6 37 61 0 0" fill="url(#wave)" opacity=".9"/>
+    <path d="M42 12Q64 6 77 7T109 6C83 10 78 5 42 12" fill="url(#lip)"/>
+  </g>
+</svg>

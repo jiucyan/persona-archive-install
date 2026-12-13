@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="frost" x1=".09" y1=".2" x2=".85" y2=".7">
+      <stop stop-color="#b883ff" stop-opacity=".24"/>
+      <stop offset=".46" stop-color="#76c4ff" stop-opacity=".45"/>
+      <stop offset=".56" stop-color="#e8ffff" stop-opacity=".78"/>
+      <stop offset=".64" stop-color="#8af9ff" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#aeffe2" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="opal" x1=".4" y1="0" x2=".79" y2="1">
+      <stop stop-color="#92eeff" stop-opacity=".19"/>
+      <stop offset=".33" stop-color="#ddafff" stop-opacity=".52"/>
+      <stop offset=".51" stop-color="#ff91bd" stop-opacity=".45"/>
+      <stop offset=".6" stop-color="#fffccf" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ffd9a6" stop-opacity=".09"/>
+    </linearGradient>
+    <linearGradient id="cut" x1=".05" y1=".6" x2=".97" y2=".3">
+      <stop stop-color="#9276f6" stop-opacity=".48"/>
+      <stop offset=".2" stop-color="#83ccff" stop-opacity=".78"/>
+      <stop offset=".39" stop-color="#a4ffeb" stop-opacity=".92"/>
+      <stop offset=".51" stop-color="#fff"/>
+      <stop offset=".64" stop-color="#ffe68d" stop-opacity=".94"/>
+      <stop offset=".83" stop-color="#ff85d8" stop-opacity=".73"/>
+      <stop offset="1" stop-color="#bd8dff" stop-opacity=".34"/>
+    </linearGradient>
+    <!-- Uneven flakes share a few edges, with much smaller splinters in the gaps. -->
+    <g id="flakes">
+      <path d="M0 0L12 2 5 14ZM23 8L39 0 31 11ZM44 8L52 17 39 24 38 19ZM68 10L79 14 72 20ZM24 29L11 46 16 32ZM30 40L41 37 38 42ZM56 26L63 42 55 36Z" fill="url(#frost)" opacity=".65"/>
+      <path d="M12 2L23 8 5 14ZM31 11L39 0 44 8ZM52 17L48 6 64 11ZM7 22L16 32 3 35ZM28 38L24 29 35 25ZM41 37L39 24 49 29ZM72 20L77 31 62 32Z" fill="url(#opal)" opacity=".6"/>
+      <path d="M5 14L19 13 7 22ZM24 29L18 22 36 17ZM63 42L62 32 74 39ZM52 17L56 26 39 24Z" fill="#99ceff" opacity=".16"/>
+      <path d="M19 13L23 8 31 11 18 22ZM11 46L6 39 16 32ZM52 17L64 11 56 26ZM41 37L49 29 55 36Z" fill="#fff" opacity=".21"/>
+      <path d="M5 14L23 8 19 13ZM24 29L36 17 35 25ZM52 17L56 26 51 22ZM57 4L72 0 68 4ZM69 23L62 32 59 31Z" fill="url(#cut)" opacity=".88"/>
+      <path d="M0 0L5 14 4 13ZM38 19L44 8 39 19ZM28 38L35 25 34 30ZM9 28L7 22 12 28ZM64 11L52 17 58 13ZM31 2L23 5 25 2ZM61 39L54 45 55 42ZM77 31L78 25 80 28Z" fill="#fff" opacity=".77"/>
+    </g>
+  </defs>
+  <use href="#flakes" transform="translate(-10 -6) rotate(9)"/>
+  <use href="#flakes" transform="translate(69 9) rotate(-16) scale(.72)" opacity=".54"/>
+  <use href="#flakes" transform="translate(195 -10) rotate(82) scale(.98 1.2)" opacity=".81"/>
+  <use href="#flakes" transform="translate(20 39) rotate(71) scale(.84 .73)" opacity=".7"/>
+  <use href="#flakes" transform="translate(184 55) rotate(59) scale(.9)" opacity=".54"/>
+  <use href="#flakes" transform="translate(-7 153) rotate(-84)" opacity=".77"/>
+  <use href="#flakes" transform="translate(158 161) rotate(-67) scale(.86)" opacity=".88"/>
+  <use href="#flakes" transform="translate(5 134) rotate(24) scale(.82)" opacity=".42"/>
+  <use href="#flakes" transform="translate(192 149) rotate(110) scale(.89)" opacity=".67"/>
+  <use href="#flakes" transform="translate(35 46) rotate(-6) scale(1.5 1.2)" opacity=".09"/>
+  <use href="#flakes" transform="translate(142 176) rotate(195) scale(1.32 1.45)" opacity=".08"/>
+  <use href="#flakes" transform="translate(63 180) rotate(-14) scale(1.05)" opacity=".22"/>
+  <use href="#flakes" transform="translate(-12 198) rotate(-18) scale(1.13 1)" opacity=".85"/>
+  <use href="#flakes" transform="translate(202 248) rotate(-155) scale(1.1 .92)" opacity=".87"/>
+  <use href="#flakes" transform="translate(31 222) rotate(57) scale(1.05 .96)" opacity=".72"/>
+  <use href="#flakes" transform="translate(35 259) rotate(-19) scale(1.08 .84)" opacity=".63"/>
+  <use href="#flakes" transform="translate(114 286) rotate(-34) scale(1.23 -1)"/>
+</svg>
