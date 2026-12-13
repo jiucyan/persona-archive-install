@@ -688,11 +688,13 @@ export default async function mount(nativeApi) {
   function applyUiTheme(){
     if(state.uiTheme==='system')colorScheme=readSystemColorScheme()||colorScheme;
     const theme=state.uiTheme==='system'?(colorScheme?.matches?'night':'cream'):state.uiTheme;
-    root.dataset.ui=theme;modal.dataset.ui=theme;organizeDock.dataset.ui=theme;
+    root.dataset.ui=theme;modal.dataset.ui=theme;organizeDock.dataset.ui=theme;viewEntry.dataset.ui=theme;
     const custom=normalizeCustomUi(state.customUi);
     for(const [key,value] of Object.entries(custom)){
-      if(theme==='custom'){root.style?.setProperty('--pa-ui-'+key,value);organizeDock.style?.setProperty('--pa-ui-'+key,value);}
-      else{root.style?.removeProperty('--pa-ui-'+key);organizeDock.style?.removeProperty('--pa-ui-'+key);}
+      for(const target of [root,organizeDock,viewEntry]){
+        if(theme==='custom')target.style?.setProperty('--pa-ui-'+key,value);
+        else target.style?.removeProperty('--pa-ui-'+key);
+      }
     }
     const status=modal.querySelector?.('[data-ui-theme="system"] small');
     if(status)status.textContent='设备深浅模式 · 当前'+(colorScheme?.matches?'深色':'浅色');
@@ -882,7 +884,14 @@ export default async function mount(nativeApi) {
   const style = null;
   const root = D.createElement('section'); root.id = ROOT_ID; root.dataset.theme = state.theme;
   root.innerHTML = `
-    <button type="button" class="mm-entry" data-act="toggle" aria-expanded="false"><span class="mm-entry-icon">✦</span><span class="mm-entry-name"><b>我的人设</b><small>PERSONA ARCHIVE</small></span><span class="mm-entry-more" id="mm-arrow">展开 ▾</span></button>
+    <div id="pa-view-entry" role="group" aria-label="人设管理视图">
+      <button type="button" data-pa-view="native" aria-controls="user_avatar_block" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2"/></svg>原生
+      </button>
+      <button type="button" data-pa-view="album" data-act="toggle" aria-controls="mm-shop" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.4"/><path d="M7.7 3v18M13 3v8l2.2-1.7 2.3 1.7V3"/></svg>收藏册
+      </button>
+    </div>
     <div class="mm-shop" id="mm-shop" hidden><div class="mm-awning"></div><div class="mm-head"><div><div class="mm-tag">PERSONA ARCHIVE<span class="pa-home-label pa-home-mark"><svg class="pa-home-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1C13.1 9.4 14.5 10.4 22 12 14.6 13.6 13.2 14.7 12 23 10.7 14.7 9.4 13.7 2 12 9.3 10.3 10.8 9.2 12 1Z" fill="currentColor" stroke="none"/></svg></span></div><h3 class="mm-heading">我的人设</h3><div class="mm-help">资料与酒馆同步 · 分类与卡面单独保存</div></div><div class="pm-head-actions"><button type="button" class="pm-card-settings-trigger" data-act="card-settings" title="卡面设置：切换款式与特效" aria-label="卡面设置"><span class="pa-home-label"><svg class="pa-home-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4C10.9 10.4 12 11.5 18 13c-6 1.3-7.1 2.4-8 8-1-5.6-2.1-6.7-8-8 5.9-1.5 7-2.6 8-9Z"/><path d="M18.5 2v6m-3-3h6"/></svg><span class="pa-set-label">卡面设置</span></span></button><button type="button" class="pm-collapse pa-header-minimize" data-act="toggle" aria-label="收起收藏界面，显示原生人设设置" title="收起"><span class="pa-home-label"><svg class="pa-home-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 14.5 5.5-5.5 5.5 5.5"/></svg></span></button></div></div>
     <div class="mm-inside">
       <div class="pa-current-panel" id="pa-current-panel" aria-label="当前使用的人设" aria-live="polite"></div>
@@ -953,6 +962,38 @@ export default async function mount(nativeApi) {
     nativePanel.setAttribute('data-pm-host','');
     nativePanel.prepend(root);
   } else (pager || list).before(root);
+
+  // Only use the host title bar when it is a separate sibling of the editor.
+  // Forks without that structure keep the same switch in the organizer's own row.
+  const viewEntry=root.querySelector('#pa-view-entry');
+  const nativeView=viewEntry.querySelector('[data-pa-view="native"]');
+  const albumView=viewEntry.querySelector('[data-pa-view="album"]');
+  const collapseView=root.querySelector('.pm-collapse');
+  const nativeHeader=(() => {
+    if(nativePanel?.id!=='persona-management-block')return null;
+    const bar=nativePanel.previousElementSibling;
+    const title=bar?.querySelector('h3');
+    if(!title || !bar.closest('#PersonaManagement') ||
+       !(title.querySelector('[data-i18n="Persona Management"]') || bar.querySelector('#personas_backup')))return null;
+    title.after(viewEntry);
+    bar.dataset.paViewHeader='native';
+    root.hidden=true;
+    // The title bar is outside the root's delegated click handler.
+    albumView.addEventListener('click',()=>{if(!disposed && !busy && !open)toggle();});
+    return bar;
+  })();
+  function syncViewEntry(){
+    const focusFrom=open?albumView:collapseView;
+    const restoreFocus=focusFrom===D.activeElement && focusFrom.matches(':focus-visible');
+    nativeView.setAttribute('aria-pressed',String(!open));
+    albumView.setAttribute('aria-pressed',String(open));
+    viewEntry.hidden=open;
+    if(nativeHeader){
+      nativeHeader.dataset.paViewHeader=open?'album':'native';
+      root.hidden=!open;
+    }
+    if(restoreFocus)(open?collapseView:albumView).focus({preventScroll:true});
+  }
   const modal = D.createElement('div'); modal.id = DIALOG_ID; modal.hidden = true; modal.dataset.open='0'; modal.dataset.theme = state.theme;
   let decorationStudio=null;
   let editorPreviewObserver=null;
@@ -2006,8 +2047,6 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     const firstOpen = open === null;
     open = !open;
     el('#mm-shop').hidden = !open;
-    el('[data-act="toggle"]').setAttribute('aria-expanded', String(open));
-    el('#mm-arrow').textContent = open ? '收起 ▴' : '展开 ▾';
     if(nativePanel){
       nativePanel.classList.toggle('pm-mart-active',open);
       // Remove legacy inline hiding in case v5.2 was previously active.
@@ -2019,6 +2058,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       if(pager)pager.style.display=open?'none':pagerBefore;
       if(open) notify('未找到完整原生人设管理区域；已保留原生设置作为备用。','warning');
     }
+    syncViewEntry();
     if (open) { lastCurrentStatus=currentPersonaStatus(); render(); }
     else syncOrganizeDock();
     // Mount already requested the first list, including when fonts are still loading.
@@ -4656,6 +4696,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     stopSystemThemeWatch?.();
     for(const face of loadedFonts.values())D.fonts.delete(face);loadedFonts.clear();
     W.clearTimeout(archiveNoticeTimer);archiveNotice?.remove();organizeDock.remove();
+    if(nativeHeader){viewEntry.remove();nativeHeader.removeAttribute('data-pa-view-header');}
     if(nativePanel){nativePanel.classList.remove('pm-mart-active');nativePanel.removeAttribute('data-pm-host');}
     list.style.display=displayBefore;if(pager)pager.style.display=pagerBefore;
     modal.hidden=true;modal.dataset.open='0';root.remove();modal.remove();style?.remove();window.removeEventListener('pagehide',onLeave);
@@ -4667,5 +4708,5 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   if(disposed)return;
   void restoreLocalFonts();
   if(open===null)toggle();
-  console.log('[人设档案] Persona Archive v1.50.0 扩展已载入');
+  console.log('[人设档案] Persona Archive v1.50.1 扩展已载入');
 }

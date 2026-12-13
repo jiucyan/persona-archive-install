@@ -5,11 +5,6 @@
   #ql-persona-organizer button,#ql-personamart-v5-dialog button{cursor:pointer;touch-action:manipulation}
   #ql-persona-organizer button:disabled,#ql-personamart-v5-dialog button:disabled{opacity:.44;cursor:not-allowed}
   #ql-persona-organizer :is(button,input,select):focus-visible,#ql-personamart-v5-dialog :is(button,input,select,textarea):focus-visible{outline:2px solid var(--mm-brand);outline-offset:2px}
-  #ql-persona-organizer .mm-entry{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;background:var(--mm-card)!important;border:1px solid var(--mm-line)!important;border-radius:13px!important;padding:10px 12px!important;color:var(--mm-ink)!important;box-shadow:var(--mm-shadow);text-align:left}
-  #ql-persona-organizer .mm-entry-icon{display:grid;place-items:center;width:35px;height:35px;background:var(--mm-soft);border-radius:10px;font-size:20px;flex-shrink:0}
-  #ql-persona-organizer .mm-entry-name{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.35}
-  #ql-persona-organizer .mm-entry-name b{font-size:13px;font-weight:800;color:var(--mm-ink)}#ql-persona-organizer .mm-entry-name small{font-size:10px;color:var(--mm-sub)}
-  #ql-persona-organizer .mm-entry-more{font-size:11px;color:var(--mm-brand);white-space:nowrap}
   #ql-persona-organizer .mm-shop{background:var(--mm-bg);border:1px solid var(--mm-line);border-radius:15px;overflow:hidden;margin-top:9px;box-shadow:var(--mm-shadow)}
   #ql-persona-organizer .mm-awning{height:7px;background:repeating-linear-gradient(90deg,var(--mm-brand) 0 30px,var(--mm-card) 30px 60px)}
   #ql-persona-organizer .mm-head{padding:15px 14px 13px;display:flex;gap:9px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--mm-line)}
@@ -86,8 +81,6 @@
   @media(max-width:420px){#ql-persona-organizer .mm-inside{padding:10px 9px 14px}#ql-persona-organizer .mm-head{padding:12px 10px}#ql-persona-organizer .mm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#ql-persona-organizer .mm-row .mm-btn{font-size:11px;padding:7px 9px!important}#ql-personamart-v5-dialog{padding:0;align-items:flex-end}#ql-personamart-v5-dialog .mm-window{max-height:92dvh;border-radius:16px 16px 0 0}#ql-personamart-v5-dialog .mm-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
   #ql-persona-organizer,#ql-personamart-v5-dialog{--mm-ink:#302e2b;--mm-sub:#766e66;--mm-bg:#f4f0e8;--mm-card:#faf8f3;--mm-line:#d7d0c6;--mm-brand:#a94640;--mm-soft:#eadbd0;--mm-pale:#eee9e1;--mm-shadow:none;font-family:Arial,'Noto Sans CJK SC','Microsoft YaHei',sans-serif}
-  #ql-persona-organizer .mm-entry{border-radius:2px!important;border:1px solid var(--mm-line)!important;box-shadow:none!important;background:#f9f7f0!important}
-  #ql-persona-organizer .mm-entry-icon{background:#9e443d!important;color:#fff!important;border-radius:0!important;font:bold 11px Georgia,serif;letter-spacing:-.04em}
   #ql-persona-organizer .mm-shop{border-radius:2px;border:1px solid #bcb4a7;box-shadow:none;background:var(--mm-bg)}
   #ql-persona-organizer .mm-awning{height:17px;background:repeating-linear-gradient(90deg,#a74c43 0 32px,#f8f2e9 32px 64px);border-bottom:1px solid #916158}
   #ql-persona-organizer .mm-head{padding:21px 23px 17px;border-bottom:1px solid #c6bcb1;background:var(--mm-card)}
@@ -203,9 +196,8 @@
 #ql-persona-organizer .pm-card-stage{aspect-ratio:0.735;position:relative;min-width:0;perspective:900px;isolation:isolate}
 #ql-persona-organizer .pm-card-turn{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.19,.75,.32,1)}
 #ql-persona-organizer .pm-card-turn.pm-is-flipped{transform:rotateY(180deg)}
-#ql-persona-organizer .pm-face{display:block;position:absolute;inset:0;margin:0!important;padding:0!important;border:0!important;border-radius:9px!important;overflow:hidden!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:left;color:var(--pc-ink)!important;box-shadow:0 1px 4px #5c52511c,inset 0 0 0 2px #ffffffc9!important}
+#ql-persona-organizer .pm-face{display:block;position:absolute;inset:0;margin:0!important;padding:0!important;border:0!important;border-radius:9px!important;overflow:hidden!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:left;color:var(--pc-ink)!important;box-shadow:0 1px 4px #5c52511c!important}
 #ql-persona-organizer button.pm-front{width:100%;height:100%;background:var(--pc-bg)!important;cursor:pointer;touch-action:manipulation}
-#ql-persona-organizer .pm-front::after{content:'';position:absolute;inset:5px;border-radius:5px;border:1px solid #ffffffb5;box-shadow:inset 0 0 0 3px #ffffff23;pointer-events:none;z-index:9}
 #ql-persona-organizer .pm-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 19% 8%,var(--pc-light),transparent 66%),linear-gradient(130deg,var(--pc-bg),#cdd7d5 72%,#e9e4dc)}
 #ql-persona-organizer .pm-paper{position:absolute;inset:6% 8% 24%;background:#fff7f3;transform:rotate(-3deg);box-shadow:5px 6px 0 var(--pc-matte),0 5px 12px #665b6d22}
 #ql-persona-organizer .pm-cut-photo{position:absolute;inset:7.7% 10% 26%;transform:rotate(-3deg);overflow:hidden;background:#b4a0a6}
@@ -220,8 +212,8 @@
 #ql-persona-organizer .pm-script{position:absolute;bottom:8.7%;left:12%;z-index:5;max-width:88%;font:italic 31px/.9 Georgia,'Times New Roman',serif;color:var(--pc-ink);letter-spacing:-.06em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;transform:rotate(-4deg);text-shadow:0 1px 1px #fff5}
 #ql-persona-organizer .pm-index{position:absolute;bottom:6%;right:7%;z-index:6;text-align:right;font:7px/1.7 Arial,sans-serif;color:var(--pc-a);letter-spacing:.12em}
 #ql-persona-organizer .pm-custom-overlay{position:absolute;inset:0;z-index:7;width:100%;height:100%;object-fit:fill;opacity:.82;pointer-events:none}
-#ql-persona-organizer .pm-frame{position:absolute;inset:0;border:4px double #ffffff97;border-radius:9px;pointer-events:none;z-index:10}
-#ql-persona-organizer .pm-back{transform:rotateY(180deg);background:radial-gradient(circle at 10% 0,#fff5 0,transparent 46%),linear-gradient(140deg,var(--pc-light),var(--pc-bg))!important;padding:12px!important;display:flex!important;flex-direction:column!important;gap:5px!important;box-shadow:inset 0 0 0 3px #fff8,inset 0 0 0 7px #ffffff5e!important}
+#ql-persona-organizer .pm-frame{position:absolute;inset:0;border-radius:9px;pointer-events:none;z-index:10}
+#ql-persona-organizer .pm-back{transform:rotateY(180deg);background:radial-gradient(circle at 10% 0,#fff5 0,transparent 46%),linear-gradient(140deg,var(--pc-light),var(--pc-bg))!important;padding:12px!important;display:flex!important;flex-direction:column!important;gap:5px!important}
 #ql-persona-organizer .pm-back-head{display:flex;justify-content:space-between;align-items:center;font:7px/1.4 Arial,sans-serif;letter-spacing:.11em;color:var(--pc-a);border-bottom:1px solid #95657764;padding-bottom:7px}
 #ql-persona-organizer .pm-back-star{font:24px Georgia,serif;color:var(--pc-a);text-align:right;line-height:1.1}
 #ql-persona-organizer .pm-back-title{font:500 18px/1.2 'Songti SC','Noto Serif CJK SC',serif;color:var(--pc-ink);overflow-wrap:anywhere;max-height:44px;overflow:hidden}
@@ -262,8 +254,8 @@
 #ql-persona-organizer .pm-card-turn{will-change:transform}
 #ql-persona-organizer .pm-hologram{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;mix-blend-mode:screen;background:conic-gradient(from 25deg at 52% 45%,transparent 5%,#94e1d180 12%,transparent 23%,#f7a0db63 39%,transparent 47%,#efd89071 55%,transparent 69%,#8da0e673 80%,transparent 90%);mask-image:linear-gradient(122deg,transparent 0,#000c 29%,transparent 48%,#000b 75%,transparent 100%);transition:opacity .2s}
 #ql-persona-organizer.pm-foil-on .pm-hologram{opacity:.28}
-#ql-persona-organizer.pm-shell-on .pm-card-stage{border:3px solid #ffffffd8;border-radius:10px;box-shadow:inset 0 0 0 1px #85959ca8,0 0 0 2px #9ea7ad94,0 4px 8px #302c321b;background:#fff9}
-#ql-persona-organizer.pm-shell-on .pm-card-stage:after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;z-index:20;border:2px solid #fff9;box-shadow:inset 0 0 0 2px #7d899b55,inset 1px 2px 3px #ffffffa5,inset -2px -2px 3px #45445d44;background:linear-gradient(116deg,#ffffff77 0%,transparent 9% 82%,#ffffff45 91%,transparent 99%)}
+/* The optional clear sleeve adds only reflected light, with no extra frame or change in size. */
+#ql-persona-organizer.pm-shell-on .pm-card-stage::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;z-index:20;background:linear-gradient(116deg,#ffffff52,transparent 10% 79%,#ffffff29 91%,transparent)}
 
 #ql-persona-organizer .pm-carditem[data-design="catalog"]{--pc-bg:#55454b;--pc-light:#f7eeee;--pc-a:#f3e5e6;--pc-matte:#96818c;--pc-ink:#fdf5f0!important}
 #ql-persona-organizer .pm-carditem[data-design="catalog"] .pm-front{background:#2d242b!important;color:#fff!important;border-radius:5px!important}
@@ -384,7 +376,7 @@
   #ql-persona-organizer .pm-paperstamp{position:absolute;right:7%;bottom:17%;font:600 6px/1.2 Georgia,serif;letter-spacing:.08em;text-align:right;color:var(--pc-a);opacity:.65;z-index:5;pointer-events:none}
   #ql-persona-organizer .pm-edition-line{position:absolute;bottom:3%;left:10%;font:italic 7px/1 Georgia,serif;letter-spacing:.035em;color:var(--pc-a);z-index:5;pointer-events:none}
   #ql-persona-organizer .pm-carditem[data-design="store"] .pm-index{right:7%;bottom:5%!important;font-size:6px!important;line-height:1.4!important}
-  #ql-persona-organizer .pm-back{background:linear-gradient(160deg,var(--pc-light),var(--pc-bg))!important;box-shadow:inset 0 0 0 2px #fff9,inset 0 0 0 6px #ffffff67!important}
+  #ql-persona-organizer .pm-back{background:linear-gradient(160deg,var(--pc-light),var(--pc-bg))!important}
   #ql-persona-organizer .pm-back:after{content:"✧";position:absolute;right:13px;top:22%;font:33px Georgia,serif;color:var(--pc-a);opacity:.16;pointer-events:none}
   #ql-personamart-v5-dialog .mm-window{width:min(520px,100%)!important;border-radius:3px!important;background:#f8f4f1!important}
   #ql-personamart-v5-dialog .mm-modalhead{border-bottom:1px solid #ccb9be!important}
@@ -550,14 +542,8 @@
   #ql-persona-organizer,#ql-personamart-v5-dialog{--mm-bg:#f6f2f0;--mm-card:#fffcfa;--mm-ink:#423840;--mm-sub:#877982;--mm-line:#dfd3d8;--mm-brand:#91677e;--mm-soft:#eadce3;--mm-pale:#f2eaee;--mm-shadow:none;
     font-family:system-ui,-apple-system,BlinkMacSystemFont,'Noto Sans CJK SC','Noto Sans SC','Microsoft YaHei',sans-serif!important;font-size:13px!important;letter-spacing:0!important}
   #ql-persona-organizer :is(button,input,select,textarea),#ql-personamart-v5-dialog :is(button,input,select,textarea){font-family:inherit!important;letter-spacing:0!important}
-  #ql-persona-organizer .mm-entry[aria-expanded="true"]{display:none!important}
   #ql-persona-organizer .pm-head-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
   #ql-persona-organizer .pm-collapse{border:0!important;background:none!important;color:#887783!important;min-width:36px!important;min-height:32px!important;font:500 11px/1.2 system-ui,-apple-system,sans-serif!important;padding:3px 4px!important;box-shadow:none!important}
-  #ql-persona-organizer .mm-entry{border-radius:7px!important;padding:8px 11px!important;background:#fffaf8!important;border-color:#dbccd4!important;min-height:49px!important}
-  #ql-persona-organizer .mm-entry-icon{width:28px!important;height:28px!important;border-radius:5px!important;background:#e8d7e0!important;color:#8f6478!important;font:18px/1 Georgia,serif!important}
-  #ql-persona-organizer .mm-entry-name b{font-family:inherit!important;font-size:13px!important;font-weight:650!important;letter-spacing:0!important}
-  #ql-persona-organizer .mm-entry-name small{font-size:9px!important;letter-spacing:.11em!important;color:#a38e9a!important;font-family:Arial,sans-serif!important}
-  #ql-persona-organizer .mm-entry-more{font-size:11px!important;color:#846b7b!important}
   #ql-persona-organizer .mm-shop{border:1px solid #dbd0d4!important;border-radius:7px!important;background:#f8f5f3!important;margin-top:6px!important}
   #ql-persona-organizer .mm-awning{display:none!important}
   #ql-persona-organizer .mm-head,#ql-persona-organizer[data-theme="catalog"] .mm-head,#ql-persona-organizer[data-theme="hybrid"] .mm-head{padding:13px 12px!important;border:0!important;border-bottom:1px solid #e4d9dd!important;background:#fffaf9!important;min-width:0!important;gap:6px!important}
@@ -711,7 +697,7 @@
   #ql-persona-organizer.pm-foil-on .pm-card-stage.pm-foil-active .pm-hologram::before{opacity:.76!important;filter:none!important}
   #ql-persona-organizer.pm-foil-on .pm-card-stage.pm-foil-active .pm-hologram::after{opacity:.57!important}
 
-  #ql-persona-organizer.pm-foil-on .pm-front::after{inset:5px!important;z-index:11!important;border:2px solid transparent!important;background:conic-gradient(from 32deg,#f6b4dd,#afc8f5,#9feada,#f7d4a1,#cab4fa,#f6b4dd) border-box!important;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;mask-composite:exclude!important;box-shadow:0 0 3px #dfb5da5c,inset 0 0 3px #e9c2e65c!important;pointer-events:none!important}
+  #ql-persona-organizer.pm-foil-on .pm-front::after{content:'';position:absolute;border-radius:5px;inset:5px!important;z-index:11!important;border:2px solid transparent!important;background:conic-gradient(from 32deg,#f6b4dd,#afc8f5,#9feada,#f7d4a1,#cab4fa,#f6b4dd) border-box!important;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;mask-composite:exclude!important;box-shadow:0 0 3px #dfb5da5c,inset 0 0 3px #e9c2e65c!important;pointer-events:none!important}
   #ql-persona-organizer.pm-foil-on[data-foil-strength="soft"] .pm-front::after{opacity:.62!important}
   #ql-persona-organizer.pm-foil-on[data-foil-strength="vivid"] .pm-front::after{opacity:1!important}
   @keyframes pa-foil-soft-sweep{0%,20%{transform:rotate(24deg) translateX(-250%)}60%,100%{transform:rotate(24deg) translateX(650%)}}
@@ -1815,12 +1801,12 @@
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) .mm-inside {background:var(--pa-ui-bg)!important;padding:18px 20px 16px!important}
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) .mm-heading {font-size:24px!important;color:var(--pa-ui-text)!important;letter-spacing:.04em!important}
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-tag,.pa-current-kicker) {color:var(--pa-ui-accent)!important}
-#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-help,.pa-current-info small,.mm-section-title small,.mm-shelfhead small,.mm-entry-name small,.pm-shelf-section small) {color:var(--pa-ui-sub)!important}
-#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.pa-current-name,.mm-shelfhead strong,.mm-section-title b,.mm-entry-name b,.pm-shelf-section b em){color:var(--pa-ui-text)!important}
+#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-help,.pa-current-info small,.mm-section-title small,.mm-shelfhead small,.pm-shelf-section small) {color:var(--pa-ui-sub)!important}
+#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.pa-current-name,.mm-shelfhead strong,.mm-section-title b,.pm-shelf-section b em){color:var(--pa-ui-text)!important}
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) .pa-current-panel {background:linear-gradient(110deg,var(--pa-ui-soft),var(--pa-ui-panel) 75%)!important;border:1px solid var(--pa-ui-line)!important;border-left:4px solid var(--pa-ui-accent)!important;box-shadow:0 4px 12px var(--pa-ui-shadow)!important;border-radius:12px!important;padding:14px!important;margin-bottom:18px!important}
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) .pa-current-panel:after {background:var(--pa-ui-accent2)!important}
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) .pa-current-photo {border-color:var(--pa-ui-accent)!important;background:var(--pa-ui-panel)!important}
-#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-row,.mm-shelfhead,.pa-current-buttons,.pm-head-actions,.mm-actions) button,#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-minibtn,.pm-card-settings-trigger,.pm-collapse,.mm-entry) {background:var(--pa-ui-panel)!important;color:var(--pa-ui-text)!important;border:1px solid var(--pa-ui-line)!important;border-radius:7px!important;box-shadow:0 2px 3px var(--pa-ui-shadow)!important;transition:background .15s,border-color .15s}
+#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-row,.mm-shelfhead,.pa-current-buttons,.pm-head-actions,.mm-actions) button,#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-minibtn,.pm-card-settings-trigger,.pm-collapse) {background:var(--pa-ui-panel)!important;color:var(--pa-ui-text)!important;border:1px solid var(--pa-ui-line)!important;border-radius:7px!important;box-shadow:0 2px 3px var(--pa-ui-shadow)!important;transition:background .15s,border-color .15s}
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) .mm-row button[data-act="new-persona"] {background:var(--pa-ui-accent2)!important;border-color:var(--pa-ui-accent2)!important;color:var(--pa-ui-on)!important}
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) .pa-current-buttons .pa-current-switch,#ql-persona-organizer[data-ui]:not([data-ui="cream"]) .mm-row button[data-act="new-persona"] {background:var(--pa-ui-accent)!important;border-color:var(--pa-ui-accent)!important;color:var(--pa-ui-on)!important}
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-row,.pa-current-buttons,.pm-head-actions) button:hover {filter:brightness(.96);border-color:var(--pa-ui-accent)!important}
@@ -2937,8 +2923,7 @@
   line-height:1.5;
 }
 
-#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-shop,.mm-entry,#ql-personamart-v5-dialog) :is(button,summary):focus-visible,
-#ql-persona-organizer[data-ui]:not([data-ui="cream"]) .mm-entry:focus-visible,
+#ql-persona-organizer[data-ui]:not([data-ui="cream"]) :is(.mm-shop,#ql-personamart-v5-dialog) :is(button,summary):focus-visible,
 #ql-persona-organizer[data-ui]:not([data-ui="cream"]) .mm-search:focus-visible {
   outline:2px solid var(--pa-interface-focus)!important;
   outline-offset:3px!important;
@@ -3086,16 +3071,13 @@
   border:0!important;border-radius:3px!important;background:none!important;box-shadow:none!important;
 }
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] .pm-card-stage::after {content:none!important}
-/* Match the existing collection's display height. A game case is narrower,
-   rather than taller, than a photocard in the same grid track (.614 / .716).
-   Subtract the common 12px shell first so the physical faces align exactly. */
+/* Both faces fill their grid tiles. Scale the case by the ratio of their aspect ratios. */
 #ql-persona-organizer #mm-grid .pm-carditem[data-design="gamebox"] {
-  width:calc((100% - 12px) * .8575419 + 12px)!important;
+  width:calc(100% * .614 / .716)!important;
   justify-self:center;box-sizing:border-box;cursor:pointer;touch-action:manipulation;
 }
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] .pm-face {
-  border:1px solid #ffffffa0!important;border-radius:3px!important;
-  box-shadow:inset 1px 0 2px #fff9!important;overflow:hidden!important;
+  border-radius:3px!important;box-shadow:none!important;overflow:hidden!important;
 }
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] .pm-front {background:#d8d6d5!important;isolation:isolate}
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] .pm-front::after {display:none!important}
@@ -3170,7 +3152,7 @@
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] .pa-gamebox-serial {margin-left:0;text-align:right;font:2.2cqw/1 Arial,sans-serif}
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] .pa-gamebox-serial>b {display:block;font:650 7.4cqw/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
 #ql-persona-organizer .pm-carditem[data-design="gamebox"] .pa-gamebox-plastic {
-  display:block;position:absolute;inset:0;z-index:10;border:1px solid #ffffff8a;border-radius:3px;pointer-events:none;
+  display:block;position:absolute;inset:0;z-index:10;border-radius:3px;pointer-events:none;
   box-shadow:inset 2px 0 3px #ffffff9c,inset -1px 0 2px #fff9;
   background:linear-gradient(110deg,#fff1,transparent 22% 55%,#fff2 65%,#fff0 88%);
 }
@@ -3344,7 +3326,6 @@
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-gamebox-gloss-control {display:flex;gap:8px;align-items:center;font:13px/1.5 system-ui,sans-serif;min-height:32px}
 #ql-persona-organizer #ql-personamart-v5-dialog .pa-gamebox-gloss-control input {accent-color:var(--pa-ui-accent,#916c83)}
 @media(max-width:600px){
-  #ql-persona-organizer #mm-grid .pm-carditem[data-design="gamebox"] {padding:3px!important;width:calc((100% - 8px) * .8575419 + 8px)!important}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-gamebox-controls :is(select,textarea){font-size:16px!important}
   #ql-persona-organizer #ql-personamart-v5-dialog .pa-gamebox-gloss-control{min-height:44px}
 }
@@ -3901,10 +3882,67 @@
   pointer-events:none;
 }
 
-/* Homepage only. Keep the dialog, card artwork and host untouched. */
-#ql-persona-organizer[data-ui]{container:pa-home / inline-size;min-width:0}
+/* Native view switch. Only the identified SillyTavern title bar is affected. */
+#PersonaManagement [data-pa-view-header="album"],
+#ql-persona-organizer[hidden],#pa-view-entry[hidden]{display:none!important}
+#PersonaManagement [data-pa-view-header="native"]{
+  container:pa-view-bar / inline-size;
+  width:100%;min-width:0;align-items:center!important;
+  gap:5px 6px;flex-wrap:wrap;margin-bottom:8px;
+}
+#PersonaManagement [data-pa-view-header="native"] > :has(> #pa-view-entry){
+  align-items:center!important;flex:1 0 auto;max-width:100%;gap:5px 14px;
+}
+#pa-view-entry{
+  --pa-entry-ink:var(--SmartThemeBodyColor, currentColor);
+  --pa-home-ground:var(--pa-ui-panel,#fffbf6);
+  --pa-home-low:var(--pa-ui-accent,#794d47);
+  display:inline-grid;grid-template-columns:1fr 1fr;gap:0;align-items:stretch;
+  flex:none;width:max-content;max-width:100%;padding:3px;margin:0;
+  box-sizing:border-box;vertical-align:middle;border-radius:10px;
+  background:color-mix(in srgb,var(--pa-entry-ink) 9%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pa-entry-ink) 9%,transparent);
+}
+#pa-view-entry > button[data-pa-view]{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-sizing:border-box;min-width:0;min-height:32px;margin:0;padding:0 12px;
+  border:0;border-radius:7px;background:transparent;box-shadow:none;text-shadow:none;
+  color:var(--pa-entry-ink);font:500 13px/1.15 'Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif;
+  white-space:nowrap;letter-spacing:0;cursor:pointer;touch-action:manipulation;
+}
+#pa-view-entry > button[data-pa-view][aria-pressed="true"]{
+  background:var(--pa-home-ground);color:var(--pa-home-low);font-weight:650;
+  box-shadow:0 1px 3px #24344517,0 0 0 1px #293f5411;cursor:default;
+}
+#pa-view-entry > button[aria-pressed="false"]:is(:hover,:active){
+  background:color-mix(in srgb,var(--pa-home-ground) 86%,transparent);color:var(--pa-home-low);
+}
+#pa-view-entry > button[data-pa-view]:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+#pa-view-entry svg{flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@container pa-view-bar (max-width:580px){
+  #PersonaManagement [data-pa-view-header] > :has(> #pa-view-entry){column-gap:9px}
+  #pa-view-entry > button[data-pa-view]{min-height:34px;padding:0 8px;font-size:12px}
+  #pa-view-entry svg{width:14px;height:14px}
+  /* Preserve the original actions and accessible names in the compact toolbar. */
+  #PersonaManagement [data-pa-view-header] :is(.user_stats_button,#personas_backup,#personas_restore) > span[data-i18n]{
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;
+  }
+}
+@container pa-view-bar (max-width:405px){
+  #PersonaManagement [data-pa-view-header] > :has(> #pa-view-entry){column-gap:6px}
+  #PersonaManagement [data-pa-view-header] h3:has(+ #pa-view-entry){font-size:1em}
+  #pa-view-entry > button[data-pa-view]{padding:0 5px;gap:4px}
+}
+@container pa-view-bar (max-width:360px){
+  #pa-view-entry svg{display:none}
+}
+/* Inline-size containment gives an auto-sized flex item zero intrinsic width.
+   Reserve a row for the fallback entry on hosts without a separate title bar. */
+#ql-persona-organizer[data-ui]{container:pa-home / inline-size;min-width:0;width:100%;box-sizing:border-box}
+[data-pm-host]:not(.pm-mart-active) > #ql-persona-organizer{flex:none;grid-column:1 / -1;margin-bottom:0}
 #ql-persona-organizer[data-ui] #mm-shop{--pa-home-ground:var(--pa-ui-panel);--pa-home-light:var(--pa-ui-soft);--pa-home-foil:var(--pa-ui-accent2);--pa-home-accent:var(--pa-ui-accent);--pa-home-low:var(--pa-ui-accent);--pa-home-action-text:var(--pa-ui-on);--pa-home-ink:var(--pa-ui-text);--pa-home-sub:var(--pa-ui-sub)}
 #ql-persona-organizer[data-ui=cream] #mm-shop,
+#pa-view-entry[data-ui=cream],
 #ql-persona-organizer [data-ui-theme=cream] .pa-ui-sample{
   --pa-home-ground:#fffbf6;
   --pa-home-light:#f7dfc8;
@@ -3918,6 +3956,7 @@
   --pa-home-painting:url("./themes/cream.webp");
 }
 #ql-persona-organizer[data-ui=rose] #mm-shop,
+#pa-view-entry[data-ui=rose],
 #ql-persona-organizer [data-ui-theme=rose] .pa-ui-sample{
   --pa-home-ground:#fffafa;
   --pa-home-light:#f6dce3;
@@ -3927,6 +3966,7 @@
   --pa-home-action-text:#fffafa;
 }
 #ql-persona-organizer[data-ui=blue] #mm-shop,
+#pa-view-entry[data-ui=blue],
 #ql-persona-organizer [data-ui-theme=blue] .pa-ui-sample{
   --pa-home-ground:#f9fcfd;
   --pa-home-light:#cfe8ee;
@@ -3938,6 +3978,7 @@
   --pa-home-painting:url("./themes/blue.webp");
 }
 #ql-persona-organizer[data-ui=mint] #mm-shop,
+#pa-view-entry[data-ui=mint],
 #ql-persona-organizer [data-ui-theme=mint] .pa-ui-sample{
   --pa-home-ground:#fbfbf3;
   --pa-home-light:#dbe8ce;
@@ -3950,6 +3991,7 @@
   --pa-home-detail:url("./themes/mint.svg");
 }
 #ql-persona-organizer[data-ui=lilac] #mm-shop,
+#pa-view-entry[data-ui=lilac],
 #ql-persona-organizer [data-ui-theme=lilac] .pa-ui-sample{
   --pa-home-ground:#fcfaff;
   --pa-home-light:#e6dafb;
@@ -3962,6 +4004,7 @@
   --pa-home-detail:url("./themes/lilac.svg");
 }
 #ql-persona-organizer[data-ui=peach] #mm-shop,
+#pa-view-entry[data-ui=peach],
 #ql-persona-organizer [data-ui-theme=peach] .pa-ui-sample{
   --pa-home-ground:#fffbf4;
   --pa-home-light:#ffdfc0;
@@ -3974,6 +4017,7 @@
   --pa-home-detail:url("./themes/peach.svg");
 }
 #ql-persona-organizer[data-ui=night] #mm-shop,
+#pa-view-entry[data-ui=night],
 #ql-persona-organizer [data-ui-theme=night] .pa-ui-sample{
   --pa-home-ground:#191f32;
   --pa-home-light:#403c67;
@@ -3985,6 +4029,7 @@
   --pa-home-painting:url("./themes/night.webp");
 }
 #ql-persona-organizer[data-ui=ink] #mm-shop,
+#pa-view-entry[data-ui=ink],
 #ql-persona-organizer [data-ui-theme=ink] .pa-ui-sample{
   --pa-home-ground:#122a26;
   --pa-home-light:#235b49;
@@ -4278,7 +4323,21 @@
 }
 #ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-folder.mm-current:before{background:var(--pa-home-rose) !important}
 #ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .pm-shelf-art{box-shadow:0 0 0 1px var(--pa-home-hairline),0 2px 5px var(--pa-home-depth) !important}
-#ql-persona-organizer[data-ui] #mm-shop #mm-grid .pa-current-card{border-color:var(--pa-home-accent) !important;box-shadow:0 0 0 2px color-mix(in srgb,var(--pa-home-accent) 52%,transparent) !important}
+/* Keep the gallery tile flush with the artwork, including while a card is loading. */
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid > .pm-carditem{
+ padding:0 !important;border:0 !important;background:none !important;
+ box-shadow:0 2px 6px var(--pa-home-depth) !important
+}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid > .pm-carditem.mm-picked{
+ outline:2px solid var(--pa-home-accent) !important;outline-offset:1px !important
+}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid > .pm-carditem .pa-current-mark{top:0;right:0}
+#ql-persona-organizer[data-ui].pa-is-organizing #mm-shop #mm-grid > .pm-carditem .pa-current-mark{
+ top:auto;bottom:0;border-radius:6px 1px 5px 1px !important
+}
+#ql-persona-organizer[data-ui] #mm-shop #mm-grid > .pm-carditem .mm-selectflag{
+ right:7px;color:var(--pa-home-ink) !important;background:var(--pa-home-ground) !important
+}
 #ql-persona-organizer[data-ui] #mm-shop #mm-grid .pm-card-more{border-color:var(--pa-home-hairline) !important;color:var(--pa-home-accent) !important;background:var(--pa-home-ground) !important}
 #ql-persona-organizer[data-ui] #mm-shop .pa-view-switch{background:var(--pa-home-chrome) !important;border-color:var(--pa-home-hairline) !important}
 #ql-persona-organizer[data-ui] #mm-shop .pa-gallery-tools .pa-gallery-search #mm-search{background:var(--pa-home-ground) !important;border-color:var(--pa-home-hairline) !important;box-shadow:none !important}
@@ -4389,7 +4448,6 @@
 #ql-persona-organizer[data-ui] #mm-shop #mm-folders .pm-shelf-card .mm-folder.mm-current .mm-fname {color:var(--pa-folder-text,var(--pa-home-ink)) !important}
 #ql-persona-organizer[data-ui] #mm-shop .pa-view-switch [data-gallery-view]:not([aria-pressed=true]){background:none !important;box-shadow:none !important}
 #ql-persona-organizer[data-ui] #mm-shop .mm-shelfhead .mm-minibtn{color:var(--pa-home-section-ink) !important;background:var(--pa-home-ground) !important}
-#ql-persona-organizer[data-ui] #mm-shop #mm-grid .pm-carditem:not(.mm-picked,.pa-current-card){border-color:var(--pa-home-hairline) !important}
 @container pa-home (max-width:615px){
 #ql-persona-organizer[data-ui] #mm-shop #pa-current-panel {
  --pa-home-coat:clamp(192px,75%,286px);--pa-home-shift:-2%;--pa-home-strength:.77;
