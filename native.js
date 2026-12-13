@@ -154,6 +154,7 @@ export function createNativeApi(context, personas, tavern, ensureImageFormatSupp
         getPersona,
         updatePersonaWith,
         persistDetail,
+        getCardAvatarPath: originalAvatarUrl,
         getPersonaIds: () => Object.keys(settings().personas),
         getCurrentPersonaId: () => personas.user_avatar,
         getWorldbookNames: () => context().getWorldInfoNames(),

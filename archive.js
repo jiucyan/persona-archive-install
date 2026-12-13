@@ -380,7 +380,11 @@ export default async function mount(nativeApi) {
       return /^https?:/i.test(path)?u.href:u.pathname+u.search+u.hash;
     } catch { return path; }
   };
-  const fileAvatar = id => avatarCacheBuster(nativeAvatarPath(id),state.avatarRevisions[id]);
+  const fileAvatar = (id,usage) => {
+    // Only card artwork needs the original. Keep list and menu thumbnails small.
+    const original=usage==='card' && nativeApi?.getCardAvatarPath?.(id);
+    return avatarCacheBuster(original||nativeAvatarPath(id),state.avatarRevisions[id]);
+  };
   // helper API may be missing or unavailable in the current script realm; native settings are a read-only fallback.
   function helper(name) {
     if(typeof nativeApi!=='undefined')return nativeApi[name];
@@ -1229,7 +1233,7 @@ export default async function mount(nativeApi) {
     const numbers=new Map(state.order.map((id,index)=>[id,index+1]));
     const fonts=state.fonts.map(font=>font.id).join('|');
     return rows.map((id,index)=>{
-      const persona=getData(id),img=fileAvatar(id),folderName=labelFor(belong(id)),number=numbers.get(id);
+      const persona=getData(id),img=fileAvatar(id,'card'),folderName=labelFor(belong(id)),number=numbers.get(id);
       const inputs=[state.cards[id],state.theme,fonts,number,ids.length,folderName,img,
         persona?.name,persona?.title,persona?.description,current===id,manage,selected.has(id),
         manage && index===0,manage && index===rows.length-1];
@@ -1425,7 +1429,7 @@ export default async function mount(nativeApi) {
   function cardMarkup(id,index=0,total=1,override=null,previewSide='',gallery=null){
       const currentlyUsing=String(currentPersonaId()||'');
       const draft=override?.previewPersona;
-      const cfg=override||cardsOf(id), checked=selected.has(id), img=draft?.avatar||gallery?.img||fileAvatar(id), isFlipped=override?previewSide==='back':flipped.has(id), cardDesign=cfg.design==='auto'?state.theme:cfg.design;
+      const cfg=override||cardsOf(id), checked=selected.has(id), img=draft?.avatar||gallery?.img||fileAvatar(id,'card'), isFlipped=override?previewSide==='back':flipped.has(id), cardDesign=cfg.design==='auto'?state.theme:cfg.design;
       const num=String(gallery?.number??state.order.indexOf(id)+1).padStart(2,'0');
       const persona=draft||gallery?.persona||getData(id), personaName=String(persona?.name || ctx()?.powerUserSettings?.personas?.[id] || '未命名人设');
       const folderName=gallery?.folderName??labelFor(draft?.folder??belong(id));
@@ -3418,7 +3422,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
     preview.dataset.gameboxGloss=String(visual.gameboxGloss);
     preview.style.cssText=cardMaterialStyle(visual);
     const photo=preview.querySelector('.pm-cut-photo img');
-    const desiredPhoto=modalFileUrl||fileAvatar(modalIds[0]);if(photo && photo.getAttribute('src')!==desiredPhoto){photo.src=desiredPhoto;photo.hidden=false;}
+    const desiredPhoto=modalFileUrl||fileAvatar(modalIds[0],'card');if(photo && photo.getAttribute('src')!==desiredPhoto){photo.src=desiredPhoto;photo.hidden=false;}
     const name=preview.querySelector('.pm-chinese');if(name)name.textContent=f.elements.name.value||'人设姓名';
     const spineName=preview.querySelector('.pa-gamebox-spine b');if(spineName)spineName.textContent=f.elements.name.value||'人设姓名';
     const subtitle=preview.querySelector('.pm-script');if(subtitle)subtitle.textContent=(f.elements.subtitle.value||f.elements.title.value||'a little note').slice(0,36);
@@ -3481,7 +3485,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
       const cfg=readCardStyleForm(form,id);
       const html=cardBackMarkup({id,cardDesign:design,preview:true,
         personaName:fields.name.value||'人设姓名',display:fields.subtitle.value.trim()||fields.title.value.trim(),
-        num:String(state.order.indexOf(id)+1).padStart(2,'0'),img:modalFileUrl||fileAvatar(id),
+        num:String(state.order.indexOf(id)+1).padStart(2,'0'),img:modalFileUrl||fileAvatar(id,'card'),
         tags:splitTags(fields.tags.value),shelf:labelFor(fields.folder.value),
         blurb:fields.gameboxBlurb.value.trim()||fields.description.value,
         art:design==='lune'?renderLuneArt('back',id,cfg,'','editor'):'',printText:cfg.printText});
@@ -4774,5 +4778,5 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   if(disposed)return;
   void restoreLocalFonts();
   if(open===null)toggle();
-  console.log('[人设档案] Persona Archive v1.50.4 扩展已载入');
+  console.log('[人设档案] Persona Archive v1.50.5 扩展已载入');
 }

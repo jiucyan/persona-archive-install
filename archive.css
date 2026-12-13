@@ -615,13 +615,13 @@
   mask-composite:exclude;
 }
 
-/* Classic rainbow carries forward the original spectrum, sweep and strengths. */
+/* Classic rainbow keeps the original spectrum and strengths. */
 #ql-persona-organizer.pm-foil-on[data-foil-style="classic"]{
-  --pa-foil-tint:.66;--pa-foil-rim:1;--pa-foil-sweep:.48;
+  --pa-foil-tint:.66;--pa-foil-rim:1;
   --pa-foil-fade:radial-gradient(ellipse 72% 69% at 50% 45%,transparent 47%,#0008 75%,#000 98%);
 }
 #ql-persona-organizer.pm-foil-on[data-foil-style="classic"][data-foil-strength="soft"]{
-  --pa-foil-tint:.33;--pa-foil-rim:.62;--pa-foil-sweep:.20;
+  --pa-foil-tint:.33;--pa-foil-rim:.62;
 }
 #ql-persona-organizer.pm-foil-on[data-foil-style="classic"] .pm-front::after{
   inset:5px;border-radius:5px;border:2px solid transparent;
@@ -632,21 +632,8 @@
   background:conic-gradient(from 18deg,#f9bfd058,#a7e9e254,#a8c6fb66,#efccfa58,#ffe7af62,#bfeedd55,#f4b8dc58);
   mix-blend-mode:screen;
 }
-#ql-persona-organizer.pm-foil-on[data-foil-style="classic"] .pm-hologram::after{
-  content:"";position:absolute;inset:-60% -25%;width:27%;height:190%;opacity:var(--pa-foil-sweep);
-  background:linear-gradient(90deg,transparent,#ffffff88 43%,#fffad2a1 50%,#ffffff70 57%,transparent);
-  mix-blend-mode:screen;transform:rotate(24deg) translateX(-220%);
-  animation:pa-foil-soft-sweep 9s ease-in-out infinite;
-}
 #ql-persona-organizer.pm-foil-on[data-foil-style="classic"] .pm-foil-active{
-  --pa-foil-tint:.76;--pa-foil-sweep:.57;
-}
-@keyframes pa-foil-soft-sweep{
-  0%,20%{transform:rotate(24deg) translateX(-250%)}
-  60%,100%{transform:rotate(24deg) translateX(650%)}
-}
-@media(prefers-reduced-motion:reduce){
-  #ql-persona-organizer .pm-hologram::after{animation:none!important}
+  --pa-foil-tint:.76;
 }
 
 /* Patterned films share the same edge falloff and motion. */
@@ -698,15 +685,6 @@
   #ql-persona-organizer.pm-foil-on:not([data-foil-style="classic"]):not(.pm-lite-on) .pm-foil-active .pm-hologram::before{
     background-position:center,var(--foil-x,50%) var(--foil-y,50%);opacity:.64;
   }
-  #ql-persona-organizer.pm-foil-on:not([data-foil-style="classic"]):not(.pm-lite-on) .pm-card-turn:not(.pm-is-flipped) .pm-hologram::after{
-    content:"";position:absolute;top:-40%;left:0;width:46%;height:180%;
-    background:linear-gradient(90deg,transparent,#affaff26 34%,#fff9 47%,#fff7ce52 50%,#fface838 57%,transparent 83%);
-    animation:pa-foil-sweep 10s ease-in-out infinite;
-  }
-}
-@keyframes pa-foil-sweep{
-  0%,18%{transform:translateX(-280%) rotate(25deg)}
-  58%,100%{transform:translateX(410%) rotate(25deg)}
 }
 
 #ql-persona-organizer .pa-effect-group{display:grid;gap:8px;min-width:0}
@@ -2884,13 +2862,9 @@
    Keep the selected foil strength, rainbow frame and intentional card flip. */
 @media (max-width:600px), (hover:none) and (pointer:coarse) {
   #ql-persona-organizer .pm-hologram,
-  #ql-persona-organizer .pm-hologram::before,
-  #ql-persona-organizer .pm-hologram::after {
+  #ql-persona-organizer .pm-hologram::before {
     animation:none!important;
     transition:none!important;
-  }
-  #ql-persona-organizer .pm-hologram::after {
-    transform:rotate(24deg) translateX(80%)!important;
   }
 }
 /* Keep the artwork and both faces, but skip continuous and hover animations. */
