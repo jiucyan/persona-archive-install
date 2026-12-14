@@ -1286,6 +1286,18 @@ export default async function mount(nativeApi) {
     turn.append(rear);
     if(rear.classList.contains('pa-lune-back'))fitLuneNotes(rear);
   }
+  // Mobile faces rest flat. Animate only the tapped pair, then let the
+  // aria-hidden styles take over without keeping a 3D layer on every tile.
+  function animateMobileFlip(front,rear,back){
+    const view=D.defaultView||W;
+    if(state.lite || !front?.animate || !rear ||
+       !view.matchMedia?.('(max-width:600px), (hover:none) and (pointer:coarse)').matches ||
+       view.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const timing={duration:480,easing:'cubic-bezier(.19,.75,.32,1)',direction:back?'normal':'reverse'};
+    const frame=angle=>({transform:`perspective(900px) rotateY(${angle}deg)`,backfaceVisibility:'hidden',visibility:'visible'});
+    front.animate([frame(0),frame(180)],timing);
+    rear.animate([frame(-180),frame(0)],timing);
+  }
   function reconcileGalleryCards(grid,cards,emptyHtml){
     if(!grid)return [];
     if(!cards.length){
@@ -4109,6 +4121,7 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
         const back=flipped.has(id),front=turn.querySelector('.pm-front'),rear=turn.querySelector('.pm-back'),moveFocus=turn.contains(D.activeElement);
         turn.classList.toggle('pm-is-flipped',back);
         for(const [face,hidden] of [[front,back],[rear,!back]])if(face){face.inert=hidden;face.setAttribute('aria-hidden',String(hidden));}
+        animateMobileFlip(front,rear,back);
         paintAfterDarkCard(turn.closest('.pm-carditem'));
         if(moveFocus)(back?rear?.querySelector('.pm-turn-back'):front)?.focus({preventScroll:true});
       }
@@ -4778,5 +4791,5 @@ function drawCard(ctx,side,scale=1){ctx.save();ctx.setTransform(scale,0,0,scale,
   if(disposed)return;
   void restoreLocalFonts();
   if(open===null)toggle();
-  console.log('[人设档案] Persona Archive v1.50.5 扩展已载入');
+  console.log('[人设档案] Persona Archive v1.50.6 扩展已载入');
 }

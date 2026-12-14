@@ -2861,6 +2861,37 @@
 /* Static foil on phones avoids continuous blended-layer painting while scrolling.
    Keep the selected foil strength, rainbow frame and intentional card flip. */
 @media (max-width:600px), (hover:none) and (pointer:coarse) {
+  /* Even an unloaded tile has a stage and a menu. Keep them in the scroll
+     surface instead of reserving 3D and backdrop layers for the whole grid. */
+  #ql-persona-organizer #mm-grid .pm-card-stage { perspective:none }
+  #ql-persona-organizer #mm-grid .pm-card-turn {
+    will-change:auto;
+    transform-style:flat;
+    transform:none;
+    transition:none;
+  }
+  #ql-persona-organizer #mm-grid .pm-face {
+    transform:none;
+    -webkit-backface-visibility:visible;
+    backface-visibility:visible;
+  }
+  /* Keep both sides measurable for fitted lettering. */
+  #ql-persona-organizer #mm-grid .pm-face[aria-hidden="true"] { visibility:hidden }
+  #ql-persona-organizer #mm-grid :is(.pm-card-more,.pm-chinese) {
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  /* LUNE's outlined lettering uses large, individually translated paths.
+     Group opacity can give each glyph its own oversized compositing layer.
+     Apply the verse and grain opacity to the fills at the same strengths. */
+  #ql-persona-organizer #mm-grid .pa-lune-art [data-print-original^="frontVerse"] {
+    opacity:1;
+    fill-opacity:.92;
+  }
+  #ql-persona-organizer #mm-grid .pa-lune-art [data-print-original] g[opacity=".15"] {
+    opacity:1;
+    fill-opacity:.15;
+  }
   #ql-persona-organizer .pm-hologram,
   #ql-persona-organizer .pm-hologram::before {
     animation:none!important;
