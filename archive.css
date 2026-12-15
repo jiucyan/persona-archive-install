@@ -2861,6 +2861,14 @@
 /* Static foil on phones avoids continuous blended-layer painting while scrolling.
    Keep the selected foil strength, rainbow frame and intentional card flip. */
 @media (max-width:600px), (hover:none) and (pointer:coarse) {
+  /* Keep an opaque base on the scroll container itself, even while a fast
+     fling is waiting for new tiles. Leave the native editor untouched. */
+  #PersonaManagement.drawer-content:has([data-pm-host].pm-mart-active) {
+    background-color:var(--pa-drawer-paper,Canvas)!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    overscroll-behavior-y:contain;
+  }
   /* Even an unloaded tile has a stage and a menu. Keep them in the scroll
      surface instead of reserving 3D and backdrop layers for the whole grid. */
   #ql-persona-organizer #mm-grid .pm-card-stage { perspective:none }
@@ -2871,6 +2879,7 @@
     transition:none;
   }
   #ql-persona-organizer #mm-grid .pm-face {
+    contain:paint;
     transform:none;
     -webkit-backface-visibility:visible;
     backface-visibility:visible;
@@ -2896,6 +2905,35 @@
   #ql-persona-organizer .pm-hologram::before {
     animation:none!important;
     transition:none!important;
+  }
+  /* A masked film, a second masked tint and a subtractive mask on the rim
+     each need an offscreen pass. Paint the same texture with transparent
+     edge colours and an open-centre border instead. */
+  #ql-persona-organizer.pm-foil-on #mm-grid .pm-hologram,
+  #ql-persona-organizer.pm-foil-on #mm-grid .pm-hologram::before,
+  #ql-persona-organizer.pm-foil-on #mm-grid .pm-front::after {
+    -webkit-mask:none;
+    mask:none;
+    mix-blend-mode:normal;
+  }
+  #ql-persona-organizer.pm-foil-on #mm-grid .pm-front::after {
+    padding:0;
+    background:none;
+    border:var(--pa-foil-line,2px) solid transparent;
+    border-image:var(--pa-foil-color,linear-gradient(125deg,#f6b4dd,#afc8f5,#9feada,#f7d4a1,#cab4fa,#f6b4dd)) 1;
+  }
+  #ql-persona-organizer.pm-foil-on #mm-grid .pm-hologram::before {
+    background:
+      radial-gradient(ellipse 90% 54% at 0 0,#f1c2fb99,transparent 76%),
+      radial-gradient(ellipse 78% 60% at 100% 0,#8ee6e494,transparent 76%),
+      radial-gradient(ellipse 80% 45% at 0 100%,#a6bcff87,transparent 78%),
+      radial-gradient(ellipse 86% 43% at 100% 100%,#ffdda399,transparent 78%);
+  }
+  #ql-persona-organizer.pm-foil-on[data-foil-style="ice"] #mm-grid .pm-hologram::before {
+    background:radial-gradient(ellipse 68% 61% at 50% 46%,transparent 52%,#c0effa47 74%,#b6c6ff94 90%,#f2dcffcc);
+  }
+  #ql-persona-organizer.pm-foil-on[data-foil-style="heart"] #mm-grid .pm-hologram::before {
+    background:radial-gradient(ellipse 68% 61% at 50% 46%,transparent 52%,#ffd4e947 74%,#f8bae694 90%,#c8caffcc);
   }
 }
 /* Keep the artwork and both faces, but skip continuous and hover animations. */
@@ -3514,6 +3552,21 @@
 }
 #ql-persona-organizer .pa-afterdark-print {--pa-print-width:77.3196cqh;--pa-print-aspect:75 / 97}
 #ql-persona-organizer .pa-lune-print {--pa-print-width:80cqh;--pa-print-aspect:4 / 5}
+@supports not (width:1cqw) {
+  #ql-persona-organizer .pa-lune-print {width:100%}
+}
+#ql-persona-organizer .pa-lune-paper {
+  background:var(--pa-lune-paper) center / 100% 100% no-repeat;
+}
+/* Same 376px square at (52,52) as the original 480 x 600 print. */
+#ql-persona-organizer .pa-lune-paper .pa-lune-photo {
+  position:absolute;
+  left:calc(100% * 52 / 480);
+  top:calc(100% * 52 / 600);
+  width:calc(100% * 376 / 480);
+  height:calc(100% * 376 / 600);
+  overflow:hidden;
+}
 #ql-persona-organizer .pa-afterdark-art {
   display:block;
   width:100%;
